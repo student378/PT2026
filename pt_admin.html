@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#7c3aed">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PT 관리자">
+<title>PT 관리자 - 유한대학교</title>
+
+<!-- ✅ PWA Manifest -->
+<link rel="manifest" href="./manifest.json">
+
+<!-- ✅ 파비콘 -->
+<link rel="icon" type="image/x-icon" href="./favicon.ico">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+
+<!-- ✅ OG / SNS 공유 메타 -->
+<meta property="og:title" content="유한대학교 PT 관리자">
+<meta property="og:description" content="Yuhan University Wellness Station Personal Training">
+<meta property="og:image" content="./og-image.png">
+<meta property="og:type" content="website">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" as="script" crossorigin>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --primary: #7c3aed;
+  --primary-light: #a855f7;
+  --primary-pale: #f5f3ff;
+  --blue: #1d4ed8;
+  --success: #22c55e;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --orange: #f97316;
+  --gray: #6b7280;
+  --gray-light: #f3f4f6;
+  --gray-border: #e5e7eb;
+  --white: #ffffff;
+  --text: #111827;
+  --text-sub: #6b7280;
+  --card-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  --radius: 14px;
+  --nav-h: 64px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; background: #f5f3ff; color: var(--text); }
+button { cursor: pointer; border: none; font-family: inherit; }
+input, select, textarea { font-family: inherit; }
+
+/* ── 로그인 ── */
+.auth-wrap {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  background: url('./pt_background.jpg') center center / cover no-repeat;
+  position: relative;
+}
+.auth-wrap::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0,0,0,0.15) 0%,
+    rgba(0,0,0,0.35) 40%,
+    rgba(0,0,0,0.75) 70%,
+    rgba(0,0,0,0.92) 100%
+  );
+  z-index: 0;
+}
+.auth-logo  { display: none; }
+.auth-title { display: none; }
+.auth-sub   { display: none; }
+.auth-brand {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  z-index: 1;
+  padding: 56px 32px 24px;
+  text-align: center;
+}
+.auth-brand-logo {
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  color: rgba(255,255,255,0.55);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+.auth-brand-title {
+  font-family: 'Courier New', monospace;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  color: #ffffff;
+  text-transform: uppercase;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.5);
+}
+.auth-brand-sub {
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  color: rgba(255,255,255,0.6);
+  margin-top: 4px;
+  text-transform: uppercase;
+}
+.auth-card {
+  position: relative;
+  z-index: 1;
+  background: rgba(0,0,0,0.30);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  border-radius: 28px 28px 0 0;
+  border-top: 1px solid rgba(255,255,255,0.18);
+  padding: 28px 24px calc(28px + env(safe-area-inset-bottom));
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 -8px 40px rgba(0,0,0,0.35);
+}
+.auth-card h2 { display: none; }
+.form-group { margin-bottom: 14px; }
+/* 로그인 폼 레이블: 흰색 (배경 이미지 위) */
+#authWrap .form-label { color: rgba(255,255,255,0.80); }
+/* 앱 내부 폼 레이블: 다크 */
+.form-label { font-size: 12px; font-weight: 600; color: var(--text-sub); margin-bottom: 6px; display: block; }
+/* 앱 내부 입력 필드 (기본) */
+.form-input {
+  width: 100%; padding: 11px 14px;
+  border: 1.5px solid var(--gray-border);
+  border-radius: 10px; font-size: 14px;
+  color: var(--text); outline: none;
+  transition: border-color .2s;
+  background: #fff;
+}
+.form-input::placeholder { color: #aaa; }
+.form-input:focus {
+  border-color: var(--primary);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(124,58,237,0.08);
+  color: var(--text);
+}
+/* 로그인 폼 입력 필드 (이미지 배경 위 투명) — authWrap 안에서만 적용 */
+#authWrap .form-input {
+  border: 1.5px solid rgba(255,255,255,0.25);
+  border-radius: 12px; font-size: 15px;
+  color: #ffffff !important;
+  background: rgba(255,255,255,0.10) !important;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+#authWrap .form-input::placeholder { color: rgba(255,255,255,0.45); }
+#authWrap .form-input:focus {
+  border-color: rgba(255,255,255,0.55) !important;
+  background: rgba(255,255,255,0.18) !important;
+  box-shadow: 0 0 0 3px rgba(255,255,255,0.12) !important;
+  color: #ffffff !important;
+}
+/* 앱 내부 워크아웃 입력 영역 (보라 배경 카드) 안의 입력 필드 */
+.tab-content .form-input,
+.tab-content .form-textarea,
+.tab-content .form-select {
+  color: var(--text) !important;
+  background: #fff !important;
+}
+/* 앱 내부 셀렉트 */
+.form-select {
+  width: 100%; padding: 11px 14px;
+  border: 1.5px solid var(--gray-border);
+  border-radius: 10px; font-size: 14px;
+  color: var(--text);
+  background: #fff;
+  outline: none;
+}
+.form-select option { background: #fff; color: var(--text); }
+/* 로그인 셀렉트 */
+#authWrap .form-select {
+  border-color: rgba(255,255,255,0.25);
+  color: #fff;
+  background: rgba(255,255,255,0.10);
+}
+#authWrap .form-select option { background: #1e293b; color: #fff; }
+.form-textarea { width: 100%; padding: 11px 14px; border: 1.5px solid var(--gray-border); border-radius: 10px; font-size: 13px; color: var(--text); outline: none; resize: vertical; min-height: 80px; transition: border-color .2s; }
+.form-textarea:focus { border-color: var(--primary); }
+/* 앱 내부 버튼: 퍼플 */
+.btn-primary { width: 100%; padding: 13px; background: var(--primary); color: #fff; border-radius: 10px; font-size: 15px; font-weight: 700; margin-top: 4px; transition: all .2s; border: none; }
+.btn-primary:hover { background: var(--primary-dark, #5b21b6); }
+/* 로그인 버튼: 흰색 */
+#authWrap .btn-primary { background: rgba(255,255,255,0.92); color: #111827; border-radius: 12px; letter-spacing: 0.03em; }
+#authWrap .btn-primary:hover { background: #fff; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(0,0,0,0.25); }
+
+.btn-sm { padding: 7px 14px; background: var(--primary); color: #fff; border-radius: 8px; font-size: 13px; font-weight: 600; }
+.btn-sm-orange { padding: 7px 14px; background: var(--orange); color: #fff; border-radius: 8px; font-size: 13px; font-weight: 600; }
+.btn-sm-danger { padding: 7px 14px; background: var(--danger); color: #fff; border-radius: 8px; font-size: 13px; font-weight: 600; }
+.btn-sm-blue { padding: 7px 14px; background: var(--blue); color: #fff; border-radius: 8px; font-size: 13px; font-weight: 600; }
+.btn-sm-green { padding: 7px 14px; background: var(--success); color: #fff; border-radius: 8px; font-size: 13px; font-weight: 600; }
+.auth-err { color: #fca5a5; font-size: 12px; margin-top: 8px; text-align: center; min-height: 18px; }
+
+/* ── 메인 ── */
+#app { display: none; }
+#app.visible { display: block; }
+.app-header { position: fixed; top: 0; left: 0; right: 0; z-index: 200; background: var(--primary); color: #fff; padding: 12px 16px 10px; display: flex; align-items: center; justify-content: space-between; padding-top: calc(12px + env(safe-area-inset-top)); }
+.app-header-title { font-size: 16px; font-weight: 800; }
+.btn-logout { background: rgba(255,255,255,0.2); color: #fff; padding: 5px 10px; border-radius: 20px; font-size: 11px; }
+
+.tab-content { display: none; padding: 70px 16px 80px; animation: fadeIn .25s ease; }
+.tab-content.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: #fff; border-top: 1px solid var(--gray-border); z-index: 100; padding-bottom: env(safe-area-inset-bottom); }
+.nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 8px 4px 6px; font-size: 10px; color: var(--gray); cursor: pointer; gap: 2px; }
+.nav-item .nav-icon { font-size: 20px; }
+.nav-item.active { color: var(--primary); }
+
+.card { background: #fff; border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: var(--card-shadow); }
+.card-title { font-size: 14px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+.section-title { font-size: 18px; font-weight: 800; margin-bottom: 14px; }
+.badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.badge-purple { background: var(--primary-pale); color: var(--primary); }
+.badge-blue { background: #eff6ff; color: #1d4ed8; }
+.badge-green { background: #f0fdf4; color: #16a34a; }
+.badge-orange { background: #fff7ed; color: #c2410c; }
+
+/* ── 회원 목록 ── */
+.member-list { display: flex; flex-direction: column; gap: 8px; }
+.member-card { background: #fff; border-radius: 12px; padding: 14px; box-shadow: var(--card-shadow); display: flex; align-items: center; gap: 12px; cursor: pointer; transition: transform .2s; }
+.member-card:active { transform: scale(0.98); }
+.member-avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; flex-shrink: 0; }
+.member-info { flex: 1; min-width: 0; }
+.member-name { font-size: 15px; font-weight: 700; }
+.member-dept { font-size: 12px; color: var(--text-sub); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.member-id { font-size: 12px; color: var(--text-sub); }
+.member-actions { display: flex; gap: 6px; }
+
+/* ── 회원 상세 패널 ── */
+.detail-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 500; display: none; }
+.detail-panel { display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 501; background: #fff; border-radius: 20px 20px 0 0; max-height: 90vh; overflow-y: auto; padding: 0 16px 40px; padding-bottom: calc(40px + env(safe-area-inset-bottom)); transition: transform .3s; }
+.detail-handle { width: 40px; height: 4px; background: var(--gray-border); border-radius: 20px; margin: 12px auto 16px; }
+.detail-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 0 2px 12px; scrollbar-width: none; }
+.detail-tabs::-webkit-scrollbar { display: none; }
+.detail-tab { flex-shrink: 0; padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; background: var(--gray-light); color: var(--gray); cursor: pointer; }
+.detail-tab.active { background: var(--primary); color: #fff; }
+.detail-tab-content { display: none; }
+.detail-tab-content.active { display: block; }
+
+/* ── 상담차트 ── */
+.consult-section { font-size: 12px; font-weight: 700; color: var(--primary); background: var(--primary-pale); padding: 6px 10px; border-radius: 6px; margin: 12px 0 8px; }
+.consult-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.consult-half { flex: 1; }
+.radio-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.radio-btn { padding: 5px 10px; border-radius: 20px; font-size: 12px; background: var(--gray-light); color: var(--gray); cursor: pointer; border: 1.5px solid transparent; }
+.radio-btn.selected { border-color: var(--primary); background: var(--primary-pale); color: var(--primary); }
+
+/* ── Workout chart 입력 ── */
+.workout-input-wrap { border: 1.5px solid var(--gray-border); border-radius: 12px; overflow: hidden; margin-bottom: 12px; }
+.workout-input-header { background: var(--primary); color: #fff; padding: 10px 14px; font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+.workout-input-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.check-toggle { display: flex; gap: 8px; }
+.check-btn { flex: 1; padding: 8px; border-radius: 8px; font-size: 12px; font-weight: 600; background: var(--gray-light); color: var(--gray); transition: all .2s; }
+.check-btn.on { background: var(--success); color: #fff; }
+
+/* ── 인바디 업로드 ── */
+.upload-area { border: 2px dashed var(--gray-border); border-radius: 12px; padding: 30px; text-align: center; cursor: pointer; transition: border-color .2s; margin-bottom: 12px; }
+.upload-area:hover { border-color: var(--primary); }
+.upload-area .upload-icon { font-size: 36px; margin-bottom: 8px; }
+.upload-area p { font-size: 13px; color: var(--text-sub); }
+.inbody-preview { width: 100%; border-radius: 10px; margin-top: 10px; }
+.inbody-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* ── 식단 입력 ── */
+.diet-field { margin-bottom: 10px; }
+.diet-field label { font-size: 12px; font-weight: 600; color: var(--text-sub); margin-bottom: 4px; display: flex; align-items: center; gap: 4px; }
+
+/* ── 참여율 ── */
+.member-att-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--gray-border); }
+.member-att-item:last-child { border-bottom: none; }
+.att-name { width: 70px; font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.att-bar-wrap { flex: 1; height: 10px; background: var(--gray-border); border-radius: 20px; overflow: hidden; }
+.att-bar-fill { height: 100%; border-radius: 20px; }
+.att-rate { font-size: 12px; font-weight: 700; width: 36px; text-align: right; }
+
+.toast { position: fixed; bottom: calc(var(--nav-h) + 12px); left: 50%; transform: translateX(-50%) translateY(20px); background: #111; color: #fff; padding: 10px 20px; border-radius: 20px; font-size: 13px; opacity: 0; transition: all .3s; z-index: 9999; white-space: nowrap; pointer-events: none; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.spinner { border: 3px solid var(--gray-border); border-top-color: var(--primary); border-radius: 50%; width: 32px; height: 32px; animation: spin .8s linear infinite; margin: 30px auto; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.empty-state { text-align: center; padding: 30px 20px; color: var(--text-sub); }
+.kpi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 12px; }
+.kpi-card { background: #fff; border-radius: 12px; padding: 12px 8px; box-shadow: var(--card-shadow); text-align: center; }
+.kpi-num { font-size: 22px; font-weight: 800; color: var(--primary); }
+.kpi-label { font-size: 10px; color: var(--text-sub); margin-top: 2px; }
+.search-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+.search-bar input { flex: 1; padding: 10px 14px; border: 1.5px solid var(--gray-border); border-radius: 10px; font-size: 13px; outline: none; }
+.search-bar input:focus { border-color: var(--primary); }
+
+/* ══ 인바디 게이지 (결과지 스타일) — 관리자앱 ══ */
+.ib-gauge-section{border:1.5px solid #4a9fd4;border-radius:10px;overflow:hidden;margin-bottom:12px;background:#fff;}
+.ib-gauge-header{display:flex;align-items:baseline;gap:7px;padding:7px 12px;background:linear-gradient(90deg,#eaf4fb,#f5faff);border-bottom:1.5px solid #4a9fd4;}
+.ib-gauge-title-kr{font-size:13px;font-weight:700;color:#1a5a8a;}
+.ib-gauge-title-en{font-size:10px;color:#4a9fd4;}
+.ib-gauge-legend{display:flex;justify-content:flex-end;gap:5px;padding:5px 10px 2px;}
+.ib-legend-item{font-size:9px;font-weight:600;padding:2px 7px;border-radius:2px;color:#fff;}
+.ib-legend-below{background:#aac8e0;} .ib-legend-normal{background:#4a9fd4;} .ib-legend-above{background:#1a5a8a;}
+.ib-gauge-row{display:grid;grid-template-columns:100px 1fr;align-items:center;padding:5px 10px 9px;gap:8px;border-bottom:1px solid #edf5fb;}
+.ib-gauge-row:last-child{border-bottom:none;}
+.ib-gauge-label-kr{font-size:12px;font-weight:600;color:#1a2a3a;}
+.ib-gauge-label-en{font-size:8px;color:#8aa0b0;display:block;margin-top:1px;}
+.ib-gauge-unit{font-size:9px;color:#8aa0b0;}
+.ib-gauge-track-wrap{position:relative;padding-top:12px;}
+.ib-gauge-ticks{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;}
+.ib-gauge-ticks span{font-size:7px;color:#7a9ab0;text-align:center;width:0;white-space:nowrap;transform:translateX(-50%);}
+.ib-gauge-ticks span:first-child{transform:translateX(0);} .ib-gauge-ticks span:last-child{transform:translateX(-100%);}
+.ib-gauge-bar{position:relative;height:12px;display:flex;border-radius:2px;overflow:visible;}
+.ib-seg-below{background:#c8dded;border-radius:2px 0 0 2px;} .ib-seg-normal{background:#6db8e0;position:relative;} .ib-seg-above{background:#3a7aaa;border-radius:0 2px 2px 0;}
+.ib-seg-divider{position:absolute;top:0;bottom:0;width:2px;background:#fff;z-index:2;}
+.ib-marker-wrap{position:absolute;top:0;bottom:-16px;display:flex;flex-direction:column;align-items:center;transform:translateX(-50%);z-index:10;pointer-events:none;}
+.ib-marker-arrow{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;}
+.ib-marker-line{width:2px;flex:1;} .ib-marker-value{font-size:10px;font-weight:700;margin-top:2px;white-space:nowrap;}
+.ib-chart-area{padding:0 10px 6px;border-top:1px dashed #d8edf7;margin-top:3px;}
+.ib-chart-label{font-size:9px;color:#8aa0b0;margin:3px 0 2px;}
+.ib-chart-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:3px;}
+.ib-stat-box{background:#f5f7ff;padding:3px 5px;border-radius:5px;text-align:center;}
+.ib-stat-box.high{background:#fff5f5;} .ib-stat-box.low{background:#f0fdf4;}
+.ib-stat-label{font-size:8px;color:#999;margin-bottom:1px;} .ib-stat-val{font-size:10px;font-weight:700;}
+
+</style>
+</head>
+<body>
+
+<!-- 로그인 -->
+<div id="authWrap" class="auth-wrap">
+  <!-- 상단 브랜드 -->
+  <div class="auth-brand">
+    <div class="auth-brand-logo">Yuhan University</div>
+    <div class="auth-brand-title">Wellness Station</div>
+    <div class="auth-brand-sub">Personal Training · Admin</div>
+  </div>
+  <!-- 바텀시트 카드 -->
+  <div class="auth-card">
+    <!-- 드래그 핸들 -->
+    <div style="position:relative;">
+      <div style="width:36px;height:4px;background:rgba(255,255,255,0.30);border-radius:2px;margin:0 auto 22px;"></div>
+    </div>
+    <div style="font-size:18px;font-weight:800;color:#ffffff;margin-bottom:6px;">관리자 로그인</div>
+    <div style="font-size:13px;color:rgba(255,255,255,0.65);margin-bottom:22px;">PT 관리 시스템에 오신 것을 환영합니다</div>
+    <div class="form-group">
+      <label class="form-label">관리자 ID</label>
+      <input class="form-input" id="adminId" type="text" placeholder="관리자 ID를 입력하세요" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label class="form-label">비밀번호</label>
+      <input class="form-input" id="adminPw" type="password" placeholder="비밀번호를 입력하세요" autocomplete="current-password">
+    </div>
+    <button class="btn-primary" onclick="doAdminLogin()">로그인</button>
+    <div id="adminErr" class="auth-err"></div>
+    <div style="font-size:11px;color:rgba(255,255,255,0.40);text-align:center;margin-top:14px;letter-spacing:0.02em;">스프레드시트 admins 시트에서 계정을 관리하세요</div>
+  </div>
+</div>
+
+<!-- 앱 -->
+<div id="app">
+  <div class="app-header">
+    <div class="app-header-title">⚙️ PT 관리자</div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span id="adminNameDisplay" style="font-size:12px;color:rgba(255,255,255,0.75);font-weight:600;"></span>
+      <button onclick="showChangePwModal()" style="padding:4px 10px;background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:6px;font-size:11px;cursor:pointer;">🔑 PW변경</button>
+      <button class="btn-logout" onclick="doLogout()">로그아웃</button>
+    </div>
+  </div>
+
+  <!-- 비밀번호 변경 모달 -->
+  <div id="changePwOverlay" onclick="hideChangePwModal()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:900;"></div>
+  <div id="changePwModal" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:16px;padding:24px;width:min(340px,90vw);z-index:901;box-shadow:0 8px 40px rgba(0,0,0,0.25);">
+    <div style="font-size:16px;font-weight:800;margin-bottom:16px;">🔑 비밀번호 변경</div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <input class="form-input" id="cpwCurrent" type="password" placeholder="현재 비밀번호">
+      <input class="form-input" id="cpwNew" type="password" placeholder="새 비밀번호 (6자 이상)">
+      <input class="form-input" id="cpwConfirm" type="password" placeholder="새 비밀번호 확인">
+      <div id="cpwErr" style="font-size:12px;color:#dc2626;min-height:16px;"></div>
+      <button onclick="doChangePw()" style="padding:11px;background:var(--primary);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;">변경하기</button>
+      <button onclick="hideChangePwModal()" style="padding:9px;background:#f3f4f6;color:#374151;border:none;border-radius:10px;font-size:13px;cursor:pointer;">취소</button>
+    </div>
+  </div>
+
+  <!-- 탭 1: 회원 목록 -->
+  <div id="tab-members" class="tab-content">
+    <div class="section-title">👥 회원 관리</div>
+    <div class="kpi-grid" id="adminKPI">
+      <div class="kpi-card"><div class="kpi-num" id="kpiMemberCount">-</div><div class="kpi-label">전체 회원</div></div>
+      <div class="kpi-card"><div class="kpi-num" id="kpiAvgRate">-</div><div class="kpi-label">평균 참여율</div></div>
+      <div class="kpi-card"><div class="kpi-num" id="kpiTotalPT">-</div><div class="kpi-label">총 PT 세션</div></div>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="memberSearch" placeholder="이름 또는 학번 검색..." oninput="debounceFilter()">
+    </div>
+    <div class="member-list" id="memberList"></div>
+  </div>
+
+  <!-- 탭 2: 워크아웃 입력 -->
+  <div id="tab-workout" class="tab-content">
+    <div class="section-title">📋 Workout Chart 입력</div>
+    <div class="card">
+      <div class="form-group">
+        <label class="form-label">회원 선택</label>
+        <select class="form-select" id="wMember" onchange="loadMemberWorkout()"></select>
+      </div>
+    </div>
+    <div id="workoutInputArea"></div>
+    <div class="card" style="background:var(--primary);color:#fff;">
+      <div class="card-title" style="color:#fff;">➕ 새 세션 추가</div>
+      <div class="form-group">
+        <label class="form-label" style="color:rgba(255,255,255,0.8);">주차 (숫자)</label>
+        <input class="form-input" id="newWeek" type="number" min="1" placeholder="예: 1">
+      </div>
+      <div class="form-group">
+        <label class="form-label" style="color:rgba(255,255,255,0.8);">날짜</label>
+        <input class="form-input" id="newDate" type="date">
+      </div>
+      <div class="form-group">
+        <label class="form-label" style="color:rgba(255,255,255,0.8);">컨디션</label>
+        <select class="form-select" id="newCondition">
+          <option>좋음</option><option>보통</option><option>나쁨</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" style="color:rgba(255,255,255,0.8);">프로그램 내용 (운동 / Sets / Reps / Rest / RPE)</label>
+        <textarea class="form-textarea" id="newProgram" style="min-height:200px;font-size:13px;line-height:1.7;" placeholder="예: ▶ 워밍업
+1. 런닝머신 5분
+
+▶ 본 운동
+1. 케이블 로우 - 20kg × 3set × 10reps / Rest 60s
+2. 레그프레스 - 40kg × 3set × 12reps / Rest 60s
+3. 벤치프레스 - 30kg × 3set × 8reps / Rest 90s
+
+▶ 마무리
+폼롤러 5분"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label" style="color:rgba(255,255,255,0.8);">Check 1</label>
+        <select class="form-select" id="newCheck1">
+          <option value="">미완료</option>
+          <option value="완료">완료</option>
+          <option value="부분완료">부분완료</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" style="color:rgba(255,255,255,0.8);">Check 2 (선택)</label>
+        <input class="form-input" id="newCheck2" type="text" placeholder="예: 백익스텐션 진행">
+      </div>
+      <div class="form-group">
+        <label class="form-label" style="color:rgba(255,255,255,0.8);">메모</label>
+        <input class="form-input" id="newMemo" type="text" placeholder="특이사항 입력">
+      </div>
+      <button class="btn-primary" style="background:#1d4ed8;color:#fff;" onclick="addWorkout()">💾 저장</button>
+    </div>
+  </div>
+
+  <!-- 탭 3: 인바디 -->
+  <div id="tab-inbody" class="tab-content">
+    <div class="section-title">📊 인바디 관리</div>
+    <div class="card">
+      <div class="form-group">
+        <label class="form-label">회원 선택</label>
+        <select class="form-select" id="ibMember" onchange="loadLatestInbody()"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">측정일</label>
+        <input class="form-input" id="ibDate" type="date">
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📋 측정 수치 입력</div>
+      <div class="inbody-fields">
+        <div class="form-group"><label class="form-label">신장 (cm)</label><input class="form-input" id="ibHeight" type="number" step="0.1" placeholder="160"></div>
+        <div class="form-group"><label class="form-label">체중 (kg)</label><input class="form-input" id="ibWeight" type="number" step="0.1" placeholder="51.2"></div>
+        <div class="form-group"><label class="form-label">골격근량 (kg)</label><input class="form-input" id="ibMuscle" type="number" step="0.1" placeholder="18.8"></div>
+        <div class="form-group"><label class="form-label">체지방량 (kg)</label><input class="form-input" id="ibFat" type="number" step="0.1" placeholder="15.9"></div>
+        <div class="form-group"><label class="form-label">체지방률 (%)</label><input class="form-input" id="ibFatPct" type="number" step="0.1" placeholder="31.0"></div>
+        <div class="form-group"><label class="form-label">BMI</label><input class="form-input" id="ibBMI" type="number" step="0.1" placeholder="20.0"></div>
+        <div class="form-group"><label class="form-label">기초대사량 (kcal)</label><input class="form-input" id="ibBMR" type="number" placeholder="1133"></div>
+        <div class="form-group"><label class="form-label">내장지방레벨</label><input class="form-input" id="ibVisceral" type="number" placeholder="6"></div>
+        <div class="form-group"><label class="form-label">인바디점수</label><input class="form-input" id="ibScore" type="number" placeholder="70"></div>
+        <div class="form-group"><label class="form-label">체수분 (L)</label><input class="form-input" id="ibWater" type="number" step="0.1" placeholder="25.9"></div>
+        <div class="form-group"><label class="form-label">단백질 (kg)</label><input class="form-input" id="ibProtein" type="number" step="0.1" placeholder="6.9"></div>
+        <div class="form-group"><label class="form-label">무기질 (kg)</label><input class="form-input" id="ibMineral" type="number" step="0.1" placeholder="2.53"></div>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:var(--primary);margin:8px 0;">📌 체중 조절 목표</div>
+      <div class="inbody-fields">
+        <div class="form-group"><label class="form-label">적정체중 (kg)</label><input class="form-input" id="ibIdeal" type="number" step="0.1" placeholder="53.8"></div>
+        <div class="form-group"><label class="form-label">체중조절 (kg)</label><input class="form-input" id="ibWCtrl" type="number" step="0.1" placeholder="+2.6"></div>
+        <div class="form-group"><label class="form-label">지방조절 (kg)</label><input class="form-input" id="ibFCtrl" type="number" step="0.1" placeholder="-3.5"></div>
+        <div class="form-group"><label class="form-label">근육조절 (kg)</label><input class="form-input" id="ibMCtrl" type="number" step="0.1" placeholder="+6.1"></div>
+      </div>
+      <button class="btn-primary" onclick="saveInbodyData()">💾 인바디 데이터 저장</button>
+      <button class="btn-primary" style="margin-top:8px;background:linear-gradient(135deg,#1d4ed8,#3b82f6);" onclick="showAdminInbodyAnalysis()">🔬 입력값 전문가 해석 미리보기</button>
+    </div>
+    <div id="adminInbodyAnalysisPanel"></div>
+  </div>
+
+  <!-- 탭 4: 식단 입력 (7일 주간 입력) -->
+  <div id="tab-diet" class="tab-content">
+    <div class="section-title">🥗 식단 추천 입력</div>
+    <div class="card">
+      <div class="form-group">
+        <label class="form-label">회원 선택</label>
+        <select class="form-select" id="dietMember" onchange="loadMemberDietPreview()"></select>
+      </div>
+      <!-- 날짜 모드 탭 -->
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <button class="btn-sm" id="dietModeDay" onclick="switchDietMode('day')" style="flex:1;">단일 날짜</button>
+        <button class="btn-sm-blue" id="dietModeWeek" onclick="switchDietMode('week')" style="flex:1;">주간 일괄(월~일)</button>
+      </div>
+      <!-- 단일 날짜 -->
+      <div id="dietModeDay-panel">
+        <div class="form-group">
+          <label class="form-label">날짜</label>
+          <input class="form-input" id="dietDate" type="date">
+        </div>
+      </div>
+      <!-- 주간 -->
+      <div id="dietModeWeek-panel" style="display:none;">
+        <div class="form-group">
+          <label class="form-label">주 시작일 (월요일)</label>
+          <input class="form-input" id="dietWeekStart" type="date">
+        </div>
+        <div id="dietWeekDays" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">🍽️ 식단 내용</div>
+      <div class="diet-field">
+        <label><span>🌅</span> 아침</label>
+        <textarea class="form-textarea" id="dietBreakfast" placeholder="아침 식단 입력&#10;예: 현미밥, 닭가슴살, 두부된장국, 나물 2종"></textarea>
+      </div>
+      <div class="diet-field">
+        <label><span>☀️</span> 점심</label>
+        <textarea class="form-textarea" id="dietLunch" placeholder="점심 식단 입력"></textarea>
+      </div>
+      <div class="diet-field">
+        <label><span>🌙</span> 저녁</label>
+        <textarea class="form-textarea" id="dietDinner" placeholder="저녁 식단 입력"></textarea>
+      </div>
+      <div class="diet-field">
+        <label><span>🍎</span> 간식</label>
+        <textarea class="form-textarea" id="dietSnack" placeholder="간식 입력 (선택)" style="min-height:50px;"></textarea>
+      </div>
+      <div class="diet-field">
+        <label><span>💬</span> 메모</label>
+        <input class="form-input" id="dietMemo" type="text" placeholder="주의사항, 보충제 등">
+      </div>
+      <button class="btn-primary" onclick="saveDiet()">💾 식단 저장</button>
+    </div>
+    <div class="card" style="background:linear-gradient(135deg,#f97316,#fb923c);color:#fff;">
+      <div class="card-title" style="color:#fff;">🤖 AI 자동 식단 추천 생성</div>
+      <p style="font-size:13px;opacity:.85;margin-bottom:12px;">회원의 인바디 데이터를 분석하여 자동으로 식단을 추천합니다.</p>
+      <button style="background:#fff;color:var(--orange);padding:10px 20px;border-radius:10px;font-size:13px;font-weight:700;" onclick="autoGenerateDiet()">🤖 AI 식단 자동 생성</button>
+    </div>
+  </div>
+
+  <!-- 탭 5: 상담차트 -->
+  <div id="tab-consult" class="tab-content">
+    <div class="section-title">📝 상담차트</div>
+    <div class="card">
+      <div class="form-group">
+        <label class="form-label">회원 선택</label>
+        <select class="form-select" id="csMember" onchange="loadConsult()"></select>
+      </div>
+    </div>
+    <div id="consultForm"></div>
+  </div>
+
+  <!-- 탭 6: 참여율 현황 + 세션 설정 -->
+  <div id="tab-attendance" class="tab-content">
+    <div class="section-title">📈 참여율 현황</div>
+    <!-- 세션 설정 카드 -->
+    <div class="card" style="border:1.5px solid var(--primary);">
+      <div class="card-title">⚙️ 참여율 기준 세션 설정</div>
+      <p style="font-size:12px;color:var(--text-sub);margin-bottom:12px;">총 진행 횟수와 날짜를 먼저 설정하면 이를 기준으로 참여율이 산정됩니다.</p>
+      <div class="form-group">
+        <label class="form-label">회원 선택</label>
+        <select class="form-select" id="sessMember" onchange="loadSessions()"></select>
+      </div>
+      <div id="sessListArea"></div>
+      <!-- 세션 추가 폼 -->
+      <div style="border-top:1px solid var(--gray-border);margin-top:12px;padding-top:12px;">
+        <div style="font-size:12px;font-weight:700;color:var(--primary);margin-bottom:8px;">➕ 세션 추가</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="form-group"><label class="form-label">주차</label><input class="form-input" id="sessWeek" type="number" min="1" placeholder="1"></div>
+          <div class="form-group"><label class="form-label">날짜</label><input class="form-input" id="sessDate" type="date"></div>
+          <div class="form-group"><label class="form-label">제목(선택)</label><input class="form-input" id="sessTitle" type="text" placeholder="예: 하체 운동"></div>
+          <div class="form-group"><label class="form-label">기준 횟수</label><input class="form-input" id="sessCount" type="number" min="1" value="1"></div>
+        </div>
+        <button class="btn-primary" onclick="addSession()">➕ 세션 추가</button>
+      </div>
+    </div>
+    <div class="card">
+      <canvas id="attAllChart" height="200"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">👥 회원별 참여율</div>
+      <div id="attAllList"></div>
+    </div>
+  </div>
+
+  <!-- 하단 네비게이션 -->
+  <nav class="bottom-nav">
+    <div class="nav-item" data-tab="tab-members" onclick="switchTab('tab-members')">
+      <span class="nav-icon">👥</span><span>회원</span>
+    </div>
+    <div class="nav-item" data-tab="tab-workout" onclick="switchTab('tab-workout')">
+      <span class="nav-icon">📋</span><span>운동</span>
+    </div>
+    <div class="nav-item" data-tab="tab-inbody" onclick="switchTab('tab-inbody')">
+      <span class="nav-icon">📊</span><span>인바디</span>
+    </div>
+    <div class="nav-item" data-tab="tab-diet" onclick="switchTab('tab-diet')">
+      <span class="nav-icon">🥗</span><span>식단</span>
+    </div>
+    <div class="nav-item" data-tab="tab-consult" onclick="switchTab('tab-consult')">
+      <span class="nav-icon">📝</span><span>상담</span>
+    </div>
+    <div class="nav-item" data-tab="tab-attendance" onclick="switchTab('tab-attendance')">
+      <span class="nav-icon">📈</span><span>참여율</span>
+    </div>
+  </nav>
+</div>
+
+<!-- 회원 상세 패널 -->
+<div class="detail-overlay" id="detailOverlay" onclick="closeDetail()"></div>
+<div class="detail-panel" id="detailPanel">
+  <div class="detail-handle"></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+    <div style="font-size:17px;font-weight:800;" id="detailTitle">-</div>
+    <button onclick="deleteMemberUI()" style="padding:5px 11px;background:#fef2f2;color:#dc2626;border:1.5px solid #fecaca;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;">🗑 회원삭제</button>
+  </div>
+  <div class="detail-tabs" id="detailTabs">
+    <div class="detail-tab active" onclick="switchDetailTab('dt-info',this)">기본정보</div>
+    <div class="detail-tab" onclick="switchDetailTab('dt-workout',this)">운동기록</div>
+    <div class="detail-tab" onclick="switchDetailTab('dt-inbody',this)">인바디</div>
+    <div class="detail-tab" onclick="switchDetailTab('dt-diet',this)">식단</div>
+  </div>
+  <div class="detail-tab-content active" id="dt-info"><div class="empty-state"><p>탭을 클릭하면 로드됩니다</p></div></div>
+  <div class="detail-tab-content" id="dt-workout"><div class="empty-state"><p>탭을 클릭하면 로드됩니다</p></div></div>
+  <div class="detail-tab-content" id="dt-inbody"><div class="empty-state"><p>탭을 클릭하면 로드됩니다</p></div></div>
+  <div class="detail-tab-content" id="dt-diet"><div class="empty-state"><p>탭을 클릭하면 로드됩니다</p></div></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbyv7w1r7OsF3i5cD85MoVz_oAPKYG-DD4UF1-xRq5EPqtfTSVGJjvwQUNPBbuZ98eFISA/exec'; // ← GAS 배포 URL 교체
+// GAS URL 유효성 체크
+if (!GAS_URL || GAS_URL.includes('YOUR_') || !GAS_URL.startsWith('https://script.google.com')) {
+  document.addEventListener('DOMContentLoaded', () => {
+    document.body.innerHTML = '<div style="padding:40px;text-align:center;font-family:sans-serif;"><h2 style="color:#ef4444;">⚠️ GAS URL 미설정</h2><p style="margin-top:12px;color:#6b7280;">pt_admin.html 상단의 GAS_URL을 Google Apps Script 배포 URL로 교체하세요.</p></div>';
+  });
+}
+const ADMIN_ID = ''; // ✅ 하드코딩 제거 — GAS admins 시트에서 관리
+const ADMIN_PW = ''; // ✅ 하드코딩 제거 — GAS admins 시트에서 관리
+
+let allMembers = [];
+let currentDetailMember = null;
+let ibImageBase64 = '';
+
+
+// ════════════════════════════════
+// GAS 통신
+// ════════════════════════════════
+// ════════════════════════════════
+// 안전 디코딩 헬퍼 (기존 인코딩 데이터 대응)
+// ════════════════════════════════
+function safeDecode(v) {
+  if (!v || typeof v !== 'string') return v || '';
+  if (!v.includes('%')) return v;
+  try { return decodeURIComponent(v); } catch(e) { return v; }
+}
+
+// ✅ XSS 방지 헬퍼
+function escapeHTML(str) {
+  if (!str) return '';
+  return String(str).replace(/[&<>'"]/g, tag => (
+    {'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[tag]
+  ));
+}
+
+// ✅ SHA-256 해시 (Web Crypto API)
+async function sha256hex(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+// 동기 호환용 래퍼 (Promise 반환)
+function hashSHA256(str) { return sha256hex(str); }
+
+
+let _gasIdx = 0;
+
+// ✅ Chart.js 로드 보장 재시도 유틸
+function waitForChart(fn, retry) {
+  retry = retry || 0;
+  if (window.Chart) { fn(); return; }
+  if (retry > 20) { console.warn('Chart.js 로드 실패'); return; }
+  setTimeout(function(){ waitForChart(fn, retry+1); }, 150);
+}
+function gasCall(params, callback) {
+  const cbName = 'cb_' + Date.now() + '_' + (++_gasIdx);
+  const script = document.createElement('script');
+  const cleanup = () => {
+    clearTimeout(timer);
+    delete window[cbName];
+    if (document.body.contains(script)) document.body.removeChild(script);
+  };
+  const timer = setTimeout(() => {
+    cleanup();
+    callback(null, 'timeout');
+  }, 20000); // 15s → 20s (GAS 첫 응답 느림)
+  window[cbName] = function(data) {
+    cleanup();
+    callback(data, null);
+  };
+  script.onerror = () => {
+    cleanup();
+    callback(null, 'network_error');
+  };
+  const q = new URLSearchParams({ ...params, callback: cbName });
+  script.src = GAS_URL + '?' + q;
+  document.body.appendChild(script);
+}
+
+// ════════════════════════════════
+// Imgur 이미지 업로드 (CORS 없음, 무료 API)
+// ════════════════════════════════
+
+// ════════════════════════════════
+// 토스트
+// ════════════════════════════════
+// ✅ 효과음 헬퍼 (OGG)
+const _snd = {
+  notify: new Audio('./notify.ogg'),
+  tap:    new Audio('./tap.ogg')
+};
+function playSound(type) {
+  try {
+    const a = _snd[type];
+    if (!a) return;
+    a.currentTime = 0;
+    a.play().catch(() => {});
+  } catch(e) {}
+}
+
+function showToast(msg) {
+  if (msg && msg.startsWith('✅')) playSound('notify');
+  else playSound('tap');
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ════════════════════════════════
+// 관리자 로그인
+// ════════════════════════════════
+async function doAdminLogin() {
+  const id  = document.getElementById('adminId').value.trim();
+  const pw  = document.getElementById('adminPw').value.trim();
+  const err = document.getElementById('adminErr');
+  if (!id || !pw) { err.textContent = 'ID와 비밀번호를 입력하세요.'; return; }
+
+  err.textContent = '⏳ 인증 중...';
+  err.style.color = 'rgba(255,255,255,0.7)';
+
+  const pwHash = await hashSHA256(pw);
+  gasCall({ action: 'loginAdmin', adminId: id, adminPw: pwHash }, (data, reqErr) => {
+    err.style.color = '';
+    if (reqErr) {
+      err.textContent = '⚠️ 서버 응답 없음. 잠시 후 다시 시도하세요.';
+      return;
+    }
+    if (!data || !data.ok) {
+      err.textContent = data?.error || '관리자 정보가 올바르지 않습니다.';
+      return;
+    }
+    err.textContent = '';
+    try {
+      sessionStorage.setItem('yuhan_admin_auth', '1');
+      sessionStorage.setItem('yuhan_admin_name', data.name || id);
+    } catch(e) {}
+    document.getElementById('authWrap').style.display = 'none';
+    document.getElementById('app').classList.add('visible');
+    const nameEl = document.getElementById('adminNameDisplay');
+    if (nameEl) nameEl.textContent = (data.name || id) + ' 님';
+    switchTab('tab-members');
+    document.getElementById('memberList').innerHTML = '<div class="spinner"></div>';
+    loadMembers();
+  });
+}
+function doLogout() {
+  try {
+    sessionStorage.removeItem('yuhan_admin_auth');
+    sessionStorage.removeItem('yuhan_admin_name');
+  } catch(e) {}
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('authWrap').style.display = 'flex';
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+}
+
+// ✅ 비밀번호 변경 모달
+function showChangePwModal() {
+  ['cpwCurrent','cpwNew','cpwConfirm'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('cpwErr').textContent = '';
+  document.getElementById('changePwOverlay').style.display = '';
+  document.getElementById('changePwModal').style.display = '';
+  document.getElementById('cpwCurrent').focus();
+}
+function hideChangePwModal() {
+  document.getElementById('changePwOverlay').style.display = 'none';
+  document.getElementById('changePwModal').style.display = 'none';
+}
+async function doChangePw() {
+  const current  = document.getElementById('cpwCurrent').value;
+  const newPw    = document.getElementById('cpwNew').value;
+  const confirm  = document.getElementById('cpwConfirm').value;
+  const errEl    = document.getElementById('cpwErr');
+  const adminId  = (() => { try { return sessionStorage.getItem('yuhan_admin_name') || ''; } catch(e) { return ''; } })();
+
+  if (!current || !newPw || !confirm) { errEl.textContent = '모든 항목을 입력하세요.'; return; }
+  if (newPw.length < 6)               { errEl.textContent = '새 비밀번호는 6자 이상이어야 합니다.'; return; }
+  if (newPw !== confirm)              { errEl.textContent = '새 비밀번호가 일치하지 않습니다.'; return; }
+  if (current === newPw)              { errEl.textContent = '새 비밀번호가 현재 비밀번호와 같습니다.'; return; }
+
+  errEl.textContent = '⏳ 변경 중...';
+  const currentHash = await hashSHA256(current);
+  const newHash     = await hashSHA256(newPw);
+
+  gasCall({ action: 'changeAdminPw', adminId, currentPw: currentHash, newPw: newHash }, (data, err) => {
+    if (err || !data || !data.ok) {
+      errEl.textContent = (data && data.error) || '변경 실패. 현재 비밀번호를 확인하세요.';
+      return;
+    }
+    hideChangePwModal();
+    showToast('✅ 비밀번호가 변경되었습니다. 다시 로그인하세요.');
+    setTimeout(doLogout, 1800);
+  });
+}
+
+// ════════════════════════════════
+// 탭 전환
+// ════════════════════════════════
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+  if (tabId === 'tab-attendance') {
+    const now = Date.now();
+    if (!window._attLoaded || (now - (window._attLoadedAt||0)) > 300000) {
+      window._attLoaded = true; window._attLoadedAt = now; loadAllAttendance();
+    }
+    // sessMember 동기화
+    const sm = document.getElementById('sessMember');
+    if (sm && sm.options.length <= 1) populateMemberSelects();
+  }
+  if (tabId === 'tab-consult' && !document.getElementById('csMember').value) renderConsultForm(null);
+  if (tabId === 'tab-workout')   renderWorkoutMemberSelect();
+  if (tabId === 'tab-inbody')    renderInbodyMemberSelect();
+  if (tabId === 'tab-diet')      renderDietMemberSelect();
+}
+
+// ════════════════════════════════
+// 회원 목록
+// ════════════════════════════════
+// ════════════════════════════════
+// GAS 콜드스타트 워밍업 ping
+// ════════════════════════════════
+function warmupGAS() {
+  const s = document.createElement('script');
+  s.src = GAS_URL + '?action=getMembers&callback=__warmup_adm__';
+  window.__warmup_adm__ = function() { delete window.__warmup_adm__; };
+  s.onerror = () => {};
+  document.body.appendChild(s);
+  setTimeout(() => { if (document.body.contains(s)) document.body.removeChild(s); }, 5000);
+}
+
+function loadMembers() {
+  const listEl = document.getElementById('memberList');
+  // ✅ 캐시 즉시 렌더
+  const cached = (() => { try { const r = sessionStorage.getItem('adm_members'); return r ? JSON.parse(r) : null; } catch(e) { return null; } })();
+  if (cached) { allMembers = cached; renderMemberList(allMembers); updateKPI(); populateMemberSelects(); }
+  gasCall({ action: 'getMembers' }, function(data, err) {
+    if (err || !data || !data.ok) {
+      if (!cached) listEl.innerHTML = `<div class="empty-state" style="padding:30px;">
+        <p style="color:var(--danger);">⚠️ 회원 목록을 불러오지 못했습니다.<br>
+        <small style="color:var(--text-sub);">GAS 배포 URL을 확인하거나 새로고침 해주세요.</small></p>
+        <button class="btn-sm" style="margin-top:12px;" onclick="loadMembers()">🔄 다시 시도</button>
+      </div>`;
+      return;
+    }
+    allMembers = data.data;
+    try { sessionStorage.setItem('adm_members', JSON.stringify(allMembers)); } catch(e) {}
+    renderMemberList(allMembers);
+    updateKPI();
+    populateMemberSelects();
+  });
+  // 참여율 KPI도 초기 로드 시 함께 갱신
+  gasCall({ action: 'getWorkout' }, function(data) {
+    if (!data || !data.ok || data.data.length === 0) return;
+    const byMember = {};
+    data.data.forEach(w => {
+      const sid = String(w['학번']);
+      if (!byMember[sid]) byMember[sid] = { total: 0, attended: 0 };
+      byMember[sid].total++;
+      if (w['check1'] === '완료' || w['check1'] === 'Y' || w['check1'] === '✓' || w['check1'] === '부분완료') byMember[sid].attended++;
+    });
+    const items = Object.values(byMember);
+    const avgRate = items.length > 0 ? Math.round(items.reduce((s, i) => s + (i.total > 0 ? Math.round((i.attended/i.total)*100) : 0), 0) / items.length) : 0;
+    document.getElementById('kpiAvgRate').textContent = avgRate + '%';
+    document.getElementById('kpiTotalPT').textContent = data.data.length + '회';
+  });
+}
+
+function updateKPI() {
+  document.getElementById('kpiMemberCount').textContent = allMembers.length + '명';
+}
+
+function renderMemberList(members) {
+  const el = document.getElementById('memberList');
+  if (members.length === 0) {
+    el.innerHTML = '<div class="empty-state"><p>등록된 회원이 없습니다.</p></div>';
+    return;
+  }
+  el.innerHTML = members.map(m => `
+    <div class="member-card" onclick="openDetail('${m.studentId}')">
+      <div class="member-avatar">${(m.name || '?')[0]}</div>
+      <div class="member-info">
+        <div class="member-name">${m.name || '-'}</div>
+        <div class="member-dept">${m.dept || '-'}</div>
+        <div class="member-id">학번: ${m.studentId}</div>
+      </div>
+      <div class="member-actions">
+        <button class="btn-sm" onclick="event.stopPropagation();openDetail('${m.studentId}')">상세</button>
+      </div>
+    </div>`).join('');
+}
+
+// ✅ 검색 디바운싱 (성능 최적화)
+let _searchTimer;
+function debounceFilter() {
+  clearTimeout(_searchTimer);
+  _searchTimer = setTimeout(filterMembers, 280);
+}
+
+function filterMembers() {
+  const q = document.getElementById('memberSearch').value.trim().toLowerCase();
+  const filtered = allMembers.filter(m =>
+    (m.name || '').toLowerCase().includes(q) ||
+    String(m.studentId).includes(q) ||
+    (m.dept || '').includes(q)
+  );
+  renderMemberList(filtered);
+}
+
+function populateMemberSelects() {
+  const selects = ['wMember', 'ibMember', 'dietMember', 'csMember', 'sessMember'];
+  const opts = '<option value="">-- 회원 선택 --</option>' + allMembers.map(m =>
+    `<option value="${m.studentId}">${m.name} (${m.studentId})</option>`).join('');
+  selects.forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = opts; });
+}
+
+// ════════════════════════════════
+// 회원 상세 패널
+// ════════════════════════════════
+function openDetail(studentId) {
+  const m = allMembers.find(x => String(x.studentId) === String(studentId));
+  if (!m) return;
+  currentDetailMember = m;
+  // ✅ 회원 전환 시 이전 인바디 차트 파기
+  if (window._admCharts) {
+    Object.values(window._admCharts).forEach(ch => { try { ch.destroy(); } catch(e){} });
+    window._admCharts = {};
+  }
+  if (window._admGaugeCharts) {
+    Object.values(window._admGaugeCharts).forEach(ch => { try { ch.destroy(); } catch(e){} });
+    window._admGaugeCharts = {};
+  }
+  document.getElementById('detailTitle').textContent = m.name + ' · ' + m.dept + ' (' + m.studentId + ')';
+  document.getElementById('detailOverlay').style.display = 'block';
+  document.getElementById('detailPanel').style.display = 'block';
+
+  // 초기: 상담차트 정보 로드
+  document.querySelectorAll('.detail-tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.detail-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('dt-info').classList.add('active');
+  document.querySelectorAll('.detail-tab')[0].classList.add('active');
+  document.getElementById('dt-info').innerHTML = '<div class="spinner"></div>';
+
+  gasCall({ action: 'getConsult', studentId }, (data) => {
+    const c = data && data.ok ? data.data : null;
+    document.getElementById('dt-info').innerHTML = c ? renderConsultView(c) : '<div class="empty-state"><p>상담차트가 없습니다.</p></div>';
+  });
+}
+
+function closeDetail() {
+  document.getElementById('detailOverlay').style.display = 'none';
+  document.getElementById('detailPanel').style.display = 'none';
+  currentDetailMember = null;
+}
+
+function deleteMemberUI() {
+  if (!currentDetailMember) return;
+  const m = currentDetailMember;
+  if (!confirm(`⚠️ [${m.name}] 회원을 삭제하시겠습니까?\n\n이 작업은 되돌릴 수 없습니다.`)) return;
+  gasCall({ action: 'deleteMember', studentId: m.studentId }, (data) => {
+    if (data && data.ok) {
+      showToast('✅ 회원 삭제 완료');
+      closeDetail();
+      loadMembers();
+    } else {
+      showToast('❌ 삭제 실패: ' + ((data && data.error) || '오류'));
+    }
+  });
+}
+
+function switchDetailTab(tabId, el) {
+  document.querySelectorAll('.detail-tab-content').forEach(function(e){ e.classList.remove('active'); });
+  document.querySelectorAll('.detail-tab').forEach(function(e){ e.classList.remove('active'); });
+  document.getElementById(tabId).classList.add('active');
+  if (el) el.classList.add('active');
+  if (!currentDetailMember) return;
+  var sid = currentDetailMember.studentId;
+
+  /* ── 운동 기록 ── */
+  if (tabId === 'dt-workout') {
+    document.getElementById('dt-workout').innerHTML = '<div class="spinner"></div>';
+    gasCall({ action: 'getWorkout', studentId: sid }, function(data) {
+      var wkEl = document.getElementById('dt-workout');
+      if (!data || !data.ok || !data.data || data.data.length === 0) {
+        wkEl.innerHTML = '<div class="empty-state"><p>운동 기록 없음</p></div>'; return;
+      }
+      var weeks = {};
+      data.data.forEach(function(w) {
+        var wk = w['week'] || '기타';
+        if (!weeks[wk]) weeks[wk] = [];
+        weeks[wk].push(w);
+      });
+      var sortedWeeks = Object.entries(weeks).sort(function(a,b){ return (parseInt(a[0])||999)-(parseInt(b[0])||999); });
+      wkEl.innerHTML = sortedWeeks.map(function(entry) {
+        var wk = entry[0], items = entry[1];
+        var doneCount = items.filter(function(w){ return w['check1']==='완료'||w['check1']==='Y'||w['check1']==='✓'||w['check1']==='부분완료'; }).length;
+        var rows = items.map(function(w) {
+          var dateStr = (w['date']||'').split('T')[0];
+          var isDone  = w['check1']==='완료'||w['check1']==='Y'||w['check1']==='✓'||w['check1']==='부분완료';
+          return '<div style="padding:10px 12px;border-top:1px solid var(--gray-border);">'
+            + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">'
+              + '<span style="font-size:12px;font-weight:600;">' + (dateStr||'-') + '</span>'
+              + '<span class="badge ' + (isDone?'badge-green':'badge-orange') + '">' + (isDone?'✓ 참여':'미참여') + '</span>'
+            + '</div>'
+            + '<div style="font-size:12px;white-space:pre-wrap;background:var(--gray-light);border-radius:6px;padding:8px;line-height:1.6;">' + (safeDecode(w['program'])||'-') + '</div>'
+            + (w['check2'] ? '<div style="font-size:11px;color:#7c3aed;margin-top:4px;">💬 ' + w['check2'] + '</div>' : '')
+            + (w['memo']   ? '<div style="font-size:11px;color:var(--text-sub);margin-top:2px;">📝 ' + w['memo'] + '</div>' : '')
+          + '</div>';
+        }).join('');
+        return '<div style="border:1.5px solid var(--gray-border);border-radius:10px;margin-bottom:10px;overflow:hidden;">'
+          + '<div style="background:var(--primary);color:#fff;padding:8px 12px;font-size:12px;font-weight:700;display:flex;justify-content:space-between;">'
+            + '<span>' + wk + '차</span>'
+            + '<span class="badge" style="background:rgba(255,255,255,0.2);color:#fff;">' + doneCount + '/' + items.length + ' 참여</span>'
+          + '</div>'
+          + rows
+        + '</div>';
+      }).join('');
+    });
+  }
+
+  /* ── 인바디 ── */
+  if (tabId === 'dt-inbody') {
+    const ibEl = document.getElementById('dt-inbody');
+    ibEl.innerHTML = '<div class="spinner"></div>';
+    gasCall({ action: 'getInbody', studentId: sid }, function(data, err) {
+      if (err) {
+        ibEl.innerHTML = '<div class="empty-state"><p>⚠️ 응답 지연 또는 네트워크 오류<br><small style="color:#aaa;">(' + err + ')</small><br><br>'
+          + '<button onclick="switchDetailTab(\'dt-inbody\',document.querySelector(\'.detail-tab:nth-child(3)\'))" '
+          + 'style="margin-top:8px;padding:6px 16px;background:var(--primary);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;">🔄 다시 시도</button></p></div>';
+        return;
+      }
+      if (!data || !data.ok || !data.data || data.data.length === 0) {
+        ibEl.innerHTML = '<div class="empty-state"><p>📊 인바디 데이터 없음<br><small style="color:#aaa;">인바디 탭에서 먼저 데이터를 입력하세요</small></p></div>';
+        return;
+      }
+      // ✅ 렌더링 오류 시 스피너 방치 방지 + 실제 데이터 덤프로 디버그 가능
+      try {
+        renderAdminInbody(data.data, ibEl);
+      } catch(e) {
+        ibEl.innerHTML = '<div style="padding:12px;font-size:12px;">'
+          + '<div style="color:#dc2626;font-weight:700;margin-bottom:8px;">⚠️ 렌더링 오류: ' + e.message + '</div>'
+          + '<div style="font-size:10px;color:#6b7280;margin-bottom:8px;">수신된 데이터 (첫 번째 행):</div>'
+          + '<pre style="font-size:10px;background:#f3f4f6;padding:8px;border-radius:6px;overflow-x:auto;white-space:pre-wrap;">'
+          + JSON.stringify(data.data[0], null, 2)
+          + '</pre>'
+          + '<button onclick="switchDetailTab(\'dt-inbody\',document.querySelector(\'.detail-tab:nth-child(3)\'))" '
+          + 'style="margin-top:8px;padding:6px 16px;background:var(--primary);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;">🔄 다시 시도</button>'
+          + '</div>';
+      }
+    });
+  }
+
+  /* ── 식단 ── */
+  if (tabId === 'dt-diet') {
+    document.getElementById('dt-diet').innerHTML = '<div class="spinner"></div>';
+    gasCall({ action: 'getDiet', studentId: sid }, function(data) {
+      var dtEl = document.getElementById('dt-diet');
+      if (!data || !data.ok || !data.data || data.data.length === 0) {
+        dtEl.innerHTML = '<div class="empty-state"><p>식단 기록 없음</p></div>'; return;
+      }
+      var rows = data.data.slice(-10).reverse().map(function(d) {
+        var html = '<div style="border:1.5px solid var(--gray-border);border-radius:10px;margin-bottom:8px;overflow:hidden;">'
+          + '<div style="background:var(--primary-pale);color:var(--primary);padding:8px 12px;font-size:12px;font-weight:700;">📅 ' + (d['날짜']||'-') + '</div>';
+        if (d['아침']) html += '<div style="padding:8px 12px;font-size:12px;border-bottom:1px solid var(--gray-border);"><span style="font-weight:700;">🌅 아침:</span> ' + safeDecode(d['아침']) + '</div>';
+        if (d['점심']) html += '<div style="padding:8px 12px;font-size:12px;border-bottom:1px solid var(--gray-border);"><span style="font-weight:700;">☀️ 점심:</span> ' + safeDecode(d['점심']) + '</div>';
+        if (d['저녁']) html += '<div style="padding:8px 12px;font-size:12px;border-bottom:1px solid var(--gray-border);"><span style="font-weight:700;">🌙 저녁:</span> ' + safeDecode(d['저녁']) + '</div>';
+        if (d['간식']) html += '<div style="padding:8px 12px;font-size:12px;border-bottom:1px solid var(--gray-border);"><span style="font-weight:700;">🍎 간식:</span> ' + safeDecode(d['간식']) + '</div>';
+        if (d['메모']) html += '<div style="padding:8px 12px;font-size:11px;color:var(--text-sub);">📝 ' + safeDecode(d['메모']) + '</div>';
+        html += '</div>';
+        return html;
+      }).join('');
+      dtEl.innerHTML = rows || '<div class="empty-state"><p>식단 기록 없음</p></div>';
+    });
+  }
+}
+
+
+
+function renderConsultView(c) {
+  const sid = escapeHTML(String(c['학번'] || ''));
+  // 연락처는 마스킹 표시 + 잠금 해제 버튼
+  const fields = [
+    ['이름', c['이름']], ['성별', c['성별']], ['나이', c['나이']],
+    ['운동목적', c['운동목적']], ['운동경험', c['운동경험']],
+    ['이전운동종류', c['이전운동종류']], ['현재질환', c['현재질환']],
+    ['복용약', c['복용약']], ['수술부상이력', c['수술부상이력']],
+    ['수면시간', c['수면시간']], ['식사패턴', c['식사패턴']],
+    ['음주빈도', c['음주빈도']], ['흡연여부', c['흡연여부']],
+    ['선호트레이닝스타일', c['선호트레이닝스타일']], ['담당자', c['담당자']]
+  ];
+  return `<div style="display:flex;flex-direction:column;gap:6px;">
+    <!-- 연락처 이중잠금 -->
+    <div style="display:flex;gap:8px;padding:8px;background:#fef2f2;border-radius:8px;align-items:center;">
+      <span style="font-size:12px;color:#991b1b;width:100px;flex-shrink:0;font-weight:700;">🔒 연락처</span>
+      <span id="phoneDisplay" style="font-size:13px;flex:1;">${escapeHTML(c['연락처'] || '-')}</span>
+      <button onclick="unlockPhone('${sid}')" style="padding:4px 10px;background:#dc2626;color:#fff;border-radius:6px;font-size:11px;font-weight:700;border:none;cursor:pointer;">잠금해제</button>
+    </div>
+    ${fields.map(([k, v]) => `
+      <div style="display:flex;gap:8px;padding:8px;background:var(--gray-light);border-radius:8px;">
+        <span style="font-size:12px;color:var(--text-sub);width:100px;flex-shrink:0;font-weight:600;">${escapeHTML(k)}</span>
+        <span style="font-size:13px;">${escapeHTML(v || '-')}</span>
+      </div>`).join('')}
+    <div style="font-size:11px;color:var(--text-sub);margin-top:4px;">작성일: ${escapeHTML(c['작성일시'] || '-')}</div>
+  </div>`;
+}
+
+// 연락처 이중잠금 해제
+async function unlockPhone(studentId) {
+  const pw = prompt('관리자 비밀번호를 입력하세요:');
+  if (!pw) return;
+  const pwHash  = await sha256hex(pw);
+  // ✅ 세션에서 adminId 가져오기
+  const adminId = (() => { try { return sessionStorage.getItem('yuhan_admin_name') || 'admin'; } catch(e) { return 'admin'; } })();
+  gasCall({ action: 'getConsultPhone', studentId, adminId, adminPw: pwHash }, (data) => {
+    if (data && data.ok) {
+      const el = document.getElementById('phoneDisplay');
+      if (el) {
+        el.textContent = data.phone;
+        el.style.color = '#1d4ed8';
+        el.style.fontWeight = '700';
+      }
+      showToast('✅ 연락처 확인됨');
+    } else {
+      showToast('❌ ' + ((data && data.error) || '비밀번호 오류'));
+    }
+  });
+}
+
+// 관리자 인바디 전문가 해석 미리보기 (학생앱 동일 구조)
+function showAdminInbodyAnalysis() {
+  const weight   = parseFloat(document.getElementById('ibWeight').value)   || 0;
+  const muscle   = parseFloat(document.getElementById('ibMuscle').value)   || 0;
+  const fatPct   = parseFloat(document.getElementById('ibFatPct').value)   || 0;
+  const bmi      = parseFloat(document.getElementById('ibBMI').value)      || 0;
+  const bmr      = parseFloat(document.getElementById('ibBMR').value)      || 1400;
+  const score    = parseFloat(document.getElementById('ibScore').value)    || 0;
+  const visceral = parseFloat(document.getElementById('ibVisceral').value) || 0;
+  const wCtrl    = parseFloat(document.getElementById('ibWCtrl').value)    || 0;
+  const fCtrl    = parseFloat(document.getElementById('ibFCtrl').value)    || 0;
+  const mCtrl    = parseFloat(document.getElementById('ibMCtrl').value)    || 0;
+
+  if (weight === 0 && muscle === 0 && fatPct === 0) {
+    const sid = document.getElementById('ibMember').value;
+    if (!sid) { showToast('⚠️ 먼저 회원을 선택하세요'); return; }
+    gasCall({ action: 'getInbody', studentId: sid }, (data, err) => {
+      if (err || !data || !data.ok || !data.data || data.data.length === 0) {
+        showToast('⚠️ 인바디 데이터가 없습니다. 수치를 직접 입력하세요'); return;
+      }
+      loadLatestInbody();
+      // 무한루프 방지: 필드 채워진 후 한번만 실행
+      setTimeout(() => {
+        const w2 = parseFloat(document.getElementById('ibWeight').value) || 0;
+        if (w2 > 0) showAdminInbodyAnalysis();
+        else showToast('⚠️ 인바디 수치를 입력 후 다시 시도하세요');
+      }, 700);
+    });
+    return;
+  }
+
+  const panel = document.getElementById('adminInbodyAnalysisPanel');
+
+  // 학생앱 showExpertAnalysis() 와 동일한 섹션형 구조
+  const muscleRatio = weight > 0 ? (muscle / weight * 100) : 0;
+  const scoreColor  = score >= 80 ? '#16a34a' : score >= 60 ? '#1d4ed8' : '#ef4444';
+
+  // 종합 평가
+  const overalls = [];
+  if (score >= 80) overalls.push({ icon:'🏆', text:'인바디 점수 80점 이상으로 우수한 체성분 상태입니다.', color:'#16a34a' });
+  else if (score >= 60) overalls.push({ icon:'📊', text:`인바디 점수 ${score}점으로 평균 수준입니다. 꾸준한 운동으로 개선 가능합니다.`, color:'#1d4ed8' });
+  else overalls.push({ icon:'⚠️', text:`인바디 점수 ${score}점으로 개선이 필요합니다. 체성분 관리에 집중하세요.`, color:'#ef4444' });
+
+  // 체지방 해석
+  const fatItems = [];
+  if (fatPct >= 35) fatItems.push('비만 수준으로 심혈관 질환 및 대사질환 위험도가 증가합니다.');
+  else if (fatPct >= 30) fatItems.push('경도비만으로 체지방 감량이 우선 과제입니다. 유산소 운동과 식이 조절을 병행하세요.');
+  else if (fatPct >= 20) fatItems.push('표준 체지방 구간입니다. 현재 수준을 유지하며 근육량 증가에 집중하세요.');
+  else fatItems.push('체지방이 낮은 편입니다. 충분한 영양 섭취와 근력 운동으로 근육량을 늘리세요.');
+  if (visceral >= 10) fatItems.push(`내장지방레벨 ${visceral}로 높습니다. 내장지방은 만성질환의 주요 원인이므로 복부 운동과 식단 관리가 시급합니다.`);
+  else fatItems.push(`내장지방레벨 ${visceral}로 정상 범위입니다.`);
+
+  // 근육량 해석
+  const muscleItems = [];
+  if (muscleRatio < 28) muscleItems.push('골격근 비율이 낮습니다. 주 3회 이상 복합 근력 운동(스쿼트, 데드리프트, 벤치프레스)을 권장합니다.');
+  else if (muscleRatio < 35) muscleItems.push('골격근 비율이 표준 수준입니다. 점진적 과부하 원칙으로 지속적인 근육량 증가를 목표로 하세요.');
+  else muscleItems.push('골격근 비율이 우수합니다. 현재 운동 프로그램을 유지하며 체지방 관리에 집중하세요.');
+
+  // 식단 권고
+  const dietItems = [];
+  dietItems.push(`기초대사량(BMR) ${bmr}kcal 기준:`);
+  if (fatPct >= 30) {
+    dietItems.push(`목표 칼로리: 약 ${Math.round(bmr * 0.85)}kcal (BMR의 85%) — 체지방 감량 목적`);
+    dietItems.push('고단백(체중 1kg당 1.5~2g), 저탄수화물 식단을 권장합니다.');
+  } else if (muscleRatio < 30) {
+    dietItems.push(`목표 칼로리: 약 ${Math.round(bmr * 1.15)}kcal (BMR의 115%) — 근육 증가 목적`);
+    dietItems.push('고단백(체중 1kg당 1.8~2.2g), 복합 탄수화물 위주 식단을 권장합니다.');
+  } else {
+    dietItems.push(`목표 칼로리: 약 ${Math.round(bmr * 1.0)}kcal — 현재 체성분 유지`);
+    dietItems.push('균형 잡힌 식단(탄수화물 50%, 단백질 30%, 지방 20%)을 유지하세요.');
+  }
+
+  // 운동 권고
+  const exItems = [];
+  if (wCtrl < 0 || fCtrl < 0) {
+    exItems.push(`체지방 감량 목표(${fCtrl}kg): 유산소 운동(주 4~5회, 30~40분) + 근력 운동(주 3회)`);
+    exItems.push('심박수 60~70% 강도의 지방연소존 유산소를 권장합니다. (걷기+달리기 인터벌)');
+  } else {
+    exItems.push(`근육 증가 목표(+${mCtrl}kg): 근력 운동(주 4~5회) 위주, 유산소 보조(주 2회)`);
+    exItems.push('각 근육군 주 2회 자극, 세트당 8~12회 반복으로 진행하세요.');
+  }
+
+  const sectionHTML = (title, items, icon='▶') => `
+    <div style="margin-bottom:14px;">
+      <div style="font-size:13px;font-weight:700;color:var(--primary);margin-bottom:8px;">${icon} ${title}</div>
+      ${items.map(t => `<div style="font-size:12px;color:var(--text);line-height:1.7;padding:4px 0 4px 12px;border-left:3px solid var(--primary-pale);">• ${t}</div>`).join('')}
+    </div>`;
+
+  panel.innerHTML = `
+    <div class="card" style="border:1.5px solid #1d4ed8;margin-top:8px;">
+      <div class="card-title">🔬 전문가 해석 미리보기</div>
+      ${overalls.map(o => `
+        <div style="background:${o.color}18;border-radius:10px;padding:12px;margin-bottom:14px;display:flex;gap:10px;align-items:flex-start;">
+          <span style="font-size:20px;">${o.icon}</span>
+          <div style="font-size:13px;color:${o.color};font-weight:600;line-height:1.6;">${o.text}</div>
+        </div>`).join('')}
+      ${sectionHTML('체지방 · 비만 평가', fatItems, '📉')}
+      ${sectionHTML('근육량 평가', muscleItems, '💪')}
+      ${sectionHTML('식단 권고', dietItems, '🥗')}
+      ${sectionHTML('운동 방향', exItems, '🏃')}
+      <div style="font-size:11px;color:var(--text-sub);margin-top:8px;padding:8px;background:var(--gray-light);border-radius:8px;">
+        ※ 본 해석은 인바디 수치에 기반한 일반적 가이드이며, 개인별 건강 상태에 따라 조정하세요.
+      </div>
+    </div>`;
+  panel.scrollIntoView({ behavior: 'smooth' });
+}
+
+
+// ════════════════════════════════
+// Workout Chart 입력
+// ════════════════════════════════
+function renderWorkoutMemberSelect() {
+  // 이미 populateMemberSelects에서 처리됨
+  const wId = document.getElementById('wMember').value;
+  if (wId) loadMemberWorkout();
+}
+
+function loadMemberWorkout() {
+  const sid = document.getElementById('wMember').value;
+  if (!sid) { document.getElementById('workoutInputArea').innerHTML = ''; return; }
+  document.getElementById('workoutInputArea').innerHTML = '<div class="spinner"></div>';
+  gasCall({ action: 'getWorkout', studentId: sid }, (data) => {
+    const el = document.getElementById('workoutInputArea');
+    if (!data || !data.ok || data.data.length === 0) {
+      el.innerHTML = '<div class="card"><div class="empty-state" style="padding:16px;"><p>운동 기록 없음</p></div></div>';
+      document.getElementById('newDate').value = new Date().toISOString().split('T')[0];
+      return;
+    }
+    // 주차별 그룹핑
+    const weeks = {};
+    data.data.forEach(w => {
+      const wk = w['week'] || '기타';
+      if (!weeks[wk]) weeks[wk] = [];
+      weeks[wk].push(w);
+    });
+    const sortedWeeks = Object.entries(weeks).sort((a, b) => {
+      return (parseInt(a[0])||999) - (parseInt(b[0])||999);
+    });
+    el.innerHTML = `<div class="card">
+      <div class="card-title">📋 기존 기록 (주차별)</div>
+      ${sortedWeeks.map(([wk, items], wi) => {
+        const doneCount = items.filter(w => w['check1'] === '완료' || w['check1'] === 'Y' || w['check1'] === '✓' || w['check1'] === '부분완료').length;
+        return `
+        <div style="border:1.5px solid var(--gray-border);border-radius:10px;margin-bottom:10px;overflow:hidden;">
+          <div style="background:#f5f3ff;color:var(--primary);padding:10px 14px;font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center;cursor:pointer;" onclick="toggleAdminWeek('awk${wi}','awkChev${wi}')">
+            <span>${wk}차</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="badge badge-purple">${doneCount}/${items.length} 참여</span>
+              <span id="awkChev${wi}" style="font-size:12px;transition:transform .2s;">▼</span>
+            </div>
+          </div>
+          <div id="awk${wi}">
+            ${items.map(w => {
+              const dateStr = (w['date']||'').split('T')[0];
+              const isDone = w['check1']==='완료'||w['check1']==='Y'||w['check1']==='✓'||w['check1']==='부분완료';
+              return `
+              <div style="padding:10px 14px;border-top:1px solid var(--gray-border);">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <span style="font-size:13px;font-weight:600;">${dateStr||'-'}</span>
+                  <span class="badge ${isDone?'badge-green':'badge-orange'}">${isDone?'✓ 참여':'미참여'}</span>
+                </div>
+                <div style="font-size:12px;white-space:pre-wrap;background:var(--gray-light);border-radius:8px;padding:8px;line-height:1.6;">${safeDecode(w['program'])||'-'}</div>
+                ${w['check2']?`<div style="font-size:12px;color:#7c3aed;margin-top:4px;">💬 ${w['check2']}</div>`:''}
+                ${w['memo']?`<div style="font-size:12px;color:var(--text-sub);margin-top:2px;">📝 ${w['memo']}</div>`:''}
+              </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+    document.getElementById('newDate').value = new Date().toISOString().split('T')[0];
+  });
+}
+function toggleAdminWeek(id, chevId) {
+  const el = document.getElementById(id), chev = document.getElementById(chevId);
+  const hidden = el.style.display === 'none';
+  el.style.display = hidden ? '' : 'none';
+  if (chev) chev.style.transform = hidden ? '' : 'rotate(-90deg)';
+}
+
+function addWorkout() {
+  const sid = document.getElementById('wMember').value;
+  if (!sid) { showToast('⚠️ 회원을 선택하세요'); return; }
+  const week    = document.getElementById('newWeek').value.trim();  const date    = document.getElementById('newDate').value;
+  const cond    = document.getElementById('newCondition').value;
+  const program = document.getElementById('newProgram').value.trim();
+  const check1  = document.getElementById('newCheck1').value;
+  const check2  = document.getElementById('newCheck2').value.trim();
+  const memo    = document.getElementById('newMemo').value.trim();
+  if (!week || !date || !program) { showToast('⚠️ 주차, 날짜, 프로그램을 입력하세요'); return; }
+
+  gasCall({
+    action: 'saveWorkout', studentId: sid, week, date,
+    condition: cond, program: program,
+    check1, check2, memo: memo
+  }, (data) => {
+    if (data && data.ok) {
+      showToast('✅ 워크아웃 저장 완료');
+      ['newWeek','newProgram','newCheck2','newMemo'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('newCheck1').value = '';
+      loadMemberWorkout();
+    } else showToast('❌ 저장 실패');
+  });
+}
+
+// ════════════════════════════════
+// 인바디
+// ════════════════════════════════
+function renderInbodyMemberSelect() {
+  document.getElementById('ibDate').value = new Date().toISOString().split('T')[0];
+}
+
+function loadLatestInbody() {
+  const sid = document.getElementById('ibMember').value;
+  if (!sid) return;
+  gasCall({ action: 'getInbody', studentId: sid }, (data, err) => {
+    if (err || !data || !data.ok || !data.data || data.data.length === 0) {
+      showToast('💡 인바디 기록 없음 — 새로 입력하세요');
+      return;
+    }
+    const raw = data.data[data.data.length - 1];
+    // ✅ 한국어/영어 키 양방향 폴백
+    const map = {
+      ibDate:     raw['측정일']       || raw['measureDate']    || '',
+      ibHeight:   raw['신장']         || raw['height']         || '',
+      ibWeight:   raw['체중']         || raw['weight']         || '',
+      ibMuscle:   raw['골격근량']     || raw['muscle']         || '',
+      ibFat:      raw['체지방량']     || raw['fat']            || '',
+      ibFatPct:   raw['체지방률']     || raw['fatPercent']     || '',
+      ibBMI:      raw['BMI']          || raw['bmi']            || '',
+      ibBMR:      raw['기초대사량']   || raw['bmr']            || '',
+      ibVisceral: raw['내장지방레벨'] || raw['visceralFat']    || '',
+      ibScore:    raw['인바디점수']   || raw['inbodyScore']    || '',
+      ibWater:    raw['체수분']       || raw['water']          || '',
+      ibProtein:  raw['단백질']       || raw['protein']        || '',
+      ibMineral:  raw['무기질']       || raw['mineral']        || '',
+      ibIdeal:    raw['적정체중']     || raw['idealWeight']    || '',
+      ibWCtrl:    raw['체중조절']     || raw['weightControl']  || '',
+      ibFCtrl:    raw['지방조절']     || raw['fatControl']     || '',
+      ibMCtrl:    raw['근육조절']     || raw['muscleControl']  || '',
+    };
+    Object.entries(map).forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      if (el && val !== '') el.value = val;
+    });
+    showToast('✅ 최근 인바디 수치 자동 입력됨');
+  });
+}
+
+
+function saveInbodyData() {
+  const sid = document.getElementById('ibMember').value;
+  if (!sid) { showToast('⚠️ 회원을 선택하세요'); return; }
+  const date = document.getElementById('ibDate').value;
+  if (!date) { showToast('⚠️ 측정일을 입력하세요'); return; }
+
+  // ✅ 숫자 타입 명시 — 시트에 문자열이 아닌 숫자로 저장됨
+  const params = {
+    action: 'saveInbody', studentId: sid, measureDate: date,
+    height:        parseFloat(document.getElementById('ibHeight').value)  || 0,
+    weight:        parseFloat(document.getElementById('ibWeight').value)  || 0,
+    muscle:        parseFloat(document.getElementById('ibMuscle').value)  || 0,
+    fat:           parseFloat(document.getElementById('ibFat').value)     || 0,
+    fatPercent:    parseFloat(document.getElementById('ibFatPct').value)  || 0,
+    bmi:           parseFloat(document.getElementById('ibBMI').value)     || 0,
+    bmr:           parseInt(document.getElementById('ibBMR').value)       || 0,
+    visceralFat:   parseInt(document.getElementById('ibVisceral').value)  || 0,
+    inbodyScore:   parseInt(document.getElementById('ibScore').value)     || 0,
+    water:         parseFloat(document.getElementById('ibWater').value)   || 0,
+    protein:       parseFloat(document.getElementById('ibProtein').value) || 0,
+    mineral:       parseFloat(document.getElementById('ibMineral').value) || 0,
+    idealWeight:   parseFloat(document.getElementById('ibIdeal').value)   || 0,
+    weightControl: parseFloat(document.getElementById('ibWCtrl').value)   || 0,
+    fatControl:    parseFloat(document.getElementById('ibFCtrl').value)   || 0,
+    muscleControl: parseFloat(document.getElementById('ibMCtrl').value)   || 0
+  };
+
+  gasCall(params, function(data) {
+    if (data && data.ok) {
+      showToast('✅ 인바디 저장 완료');
+      showInbodyAnalysisPanel(sid);
+    } else {
+      showToast('❌ 저장 실패: ' + (data && data.error ? data.error : '오류'));
+    }
+  });
+}
+
+// ── 저장 후 전문가 해석 패널 표시 (관리자용) ──
+function showInbodyAnalysisPanel(sid) {
+  gasCall({ action: 'getInbody', studentId: sid }, (data, err) => {
+    if (err || !data || !data.ok || !data.data || data.data.length === 0) return;
+    const raw = data.data[data.data.length - 1];
+
+    // ✅ 한국어/영어 키 양방향 정규화
+    const latest = {
+      '인바디점수':   parseFloat(raw['인바디점수']   || raw['inbodyScore'])  || 0,
+      '체지방률':     parseFloat(raw['체지방률']     || raw['fatPercent'])   || 0,
+      'BMI':          parseFloat(raw['BMI']          || raw['bmi'])          || 0,
+      '골격근량':     parseFloat(raw['골격근량']     || raw['muscle'])       || 0,
+      '체중':         parseFloat(raw['체중']         || raw['weight'])       || 0,
+      '내장지방레벨': parseFloat(raw['내장지방레벨'] || raw['visceralFat'])  || 0,
+      '기초대사량':   parseFloat(raw['기초대사량']   || raw['bmr'])          || 1400,
+      '체중조절':     parseFloat(raw['체중조절']     || raw['weightControl'])|| 0,
+      '지방조절':     parseFloat(raw['지방조절']     || raw['fatControl'])   || 0,
+      '근육조절':     parseFloat(raw['근육조절']     || raw['muscleControl'])|| 0,
+    };
+    const score    = latest['인바디점수'];
+    const fatPct   = latest['체지방률'];
+    const bmi      = latest['BMI'];
+    const muscle   = latest['골격근량'];
+    const weight   = latest['체중'];
+    const visceral = latest['내장지방레벨'];
+    const bmr      = latest['기초대사량'];
+    const wCtrl    = latest['체중조절'];
+    const fCtrl    = latest['지방조절'];
+    const mCtrl    = latest['근육조절'];
+    const panelEl  = document.getElementById('adminInbodyAnalysisPanel');
+    if (!panelEl) return;
+    const dateStr  = (raw['측정일'] || raw['measureDate'] || '').split('T')[0];
+
+    const scoreColor  = score >= 80 ? '#16a34a' : score >= 60 ? '#1d4ed8' : '#ef4444';
+    const fatGrade    = fatPct >= 35 ? '비만' : fatPct >= 30 ? '경도비만' : fatPct >= 20 ? '표준' : '표준이하';
+    const bmiGrade    = bmi < 18.5 ? '저체중' : bmi < 23 ? '정상' : bmi < 25 ? '과체중' : '비만';
+    const muscleRatio = weight > 0 ? parseFloat((muscle / weight * 100).toFixed(1)) : 0; // number 보장
+
+    let dietRec = '';
+    if (fatPct >= 30)        dietRec = `고단백 저탄수화물 · 목표칼로리 약 ${Math.round(bmr * 0.85)}kcal`;
+    else if (muscleRatio < 30) dietRec = `고칼로리 고단백 · 목표칼로리 약 ${Math.round(bmr * 1.15)}kcal`;
+    else                     dietRec = `균형식 유지 · 목표칼로리 약 ${Math.round(bmr)}kcal`;
+
+    const exRec = (wCtrl < 0 || fCtrl < 0)
+      ? `유산소 주 4~5회 + 근력 주 3회 (체지방 ${Math.abs(fCtrl)}kg 감량 목표)`
+      : `근력 주 4~5회 위주 + 유산소 보조 (근육 +${mCtrl}kg 목표)`;
+
+    const imgUrl = latest['imageData'] || '';
+
+    panelEl.innerHTML = `
+      <div style="border:2px solid ${scoreColor};border-radius:16px;overflow:hidden;margin-top:4px;">
+        <div style="background:${scoreColor};color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <div style="font-size:15px;font-weight:800;">🔬 전문가 해석</div>
+            <div style="font-size:12px;opacity:.85;margin-top:2px;">${dateStr} 측정 · InBody ${score}점</div>
+          </div>
+          <div style="font-size:36px;font-weight:900;line-height:1;">${score}</div>
+        </div>
+        <div style="padding:14px;display:flex;flex-direction:column;gap:10px;background:#fff;">
+          ${[
+            ['📉 체지방 평가',
+              `체지방률 <strong>${fatPct}%</strong> — <strong style="color:${fatPct>=30?'#ef4444':'#16a34a'}">${fatGrade}</strong><br>
+               내장지방레벨 ${visceral} — ${visceral >= 10 ? '<strong style="color:#ef4444">높음 ⚠️</strong>' : '<strong style="color:#16a34a">정상 ✅</strong>'}`],
+            ['💪 근육량 평가',
+              `골격근량 <strong>${muscle}kg</strong> (체중 대비 ${muscleRatio}%)<br>
+               ${muscleRatio >= 30 ? '<strong style="color:#16a34a">표준 이상 ✅</strong>' : '<strong style="color:#f59e0b">표준 이하 — 근력운동 강화 필요</strong>'}`],
+            ['⚖️ BMI 평가',
+              `BMI <strong>${bmi}</strong> — <strong>${bmiGrade}</strong><br>
+               적정체중 ${latest['적정체중']||'-'}kg · 체중조절 <strong>${wCtrl>0?'+':''}${wCtrl}kg</strong> / 지방조절 <strong>${fCtrl}kg</strong> / 근육조절 <strong>+${mCtrl}kg</strong>`],
+            ['🥗 식단 권고', dietRec],
+            ['🏃 운동 방향', exRec]
+          ].map(([t, c]) => `
+            <div style="background:var(--gray-light);border-radius:10px;padding:11px 13px;">
+              <div style="font-size:11px;font-weight:700;color:var(--primary);margin-bottom:5px;">${t}</div>
+              <div style="font-size:13px;color:var(--text);line-height:1.7;">${c}</div>
+            </div>`).join('')}
+          <div style="font-size:11px;color:var(--text-sub);padding:8px 10px;background:#f9fafb;border-radius:8px;line-height:1.6;">
+            ※ 본 해석은 인바디 수치 기반 일반 가이드이며, 개인별 건강 상태에 따라 담당 트레이너와 상담 후 조정하세요.
+          </div>
+          ${imgUrl ? `
+            <div style="font-size:12px;font-weight:700;color:var(--primary);margin-top:4px;">📄 인바디 결과지</div>
+            <img src="${imgUrl}" style="width:100%;border-radius:10px;" alt="인바디 결과지"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+            <div style="display:none;padding:10px;background:#fef2f2;border-radius:8px;font-size:12px;color:#dc2626;">
+              이미지를 불러올 수 없습니다. Imgur URL을 확인하세요.
+            </div>` : ''}
+        </div>
+      </div>`;
+    panelEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
+
+// ════════════════════════════════
+// 식단
+// ════════════════════════════════
+function renderDietMemberSelect() {
+  document.getElementById('dietDate').value = new Date().toISOString().split('T')[0];
+  // 주간 모드 초기화
+  switchDietMode('day');
+  const today = new Date();
+  const mon = new Date(today); mon.setDate(today.getDate() - ((today.getDay()+6)%7));
+  document.getElementById('dietWeekStart').value = mon.toISOString().split('T')[0];
+}
+
+// ── 회원 변경 시 인바디 기반 AI 식단 자동 미리보기 ──
+function loadMemberDietPreview() {
+  // 회원 변경 시 별도 동작 없이 토스트만 표시 (autoGenerateDiet 버튼으로 유도)
+  const sid = document.getElementById('dietMember').value;
+  if (sid) showToast('💡 회원 선택 완료. AI 자동 생성 버튼을 눌러 인바디 기반 식단을 생성하세요.');
+}
+
+// ── 식단 모드 전환 ──
+let _dietMode = 'day';
+let _dietSelectedDates = [];
+function switchDietMode(mode) {
+  _dietMode = mode;
+  document.getElementById('dietModeDay-panel').style.display = mode === 'day' ? '' : 'none';
+  document.getElementById('dietModeWeek-panel').style.display = mode === 'week' ? '' : 'none';
+  document.getElementById('dietModeDay').style.background = mode === 'day' ? 'var(--primary)' : 'var(--gray-light)';
+  document.getElementById('dietModeDay').style.color = mode === 'day' ? '#fff' : 'var(--gray)';
+  document.getElementById('dietModeWeek').style.background = mode === 'week' ? 'var(--blue)' : 'var(--gray-light)';
+  document.getElementById('dietModeWeek').style.color = mode === 'week' ? '#fff' : 'var(--gray)';
+  if (mode === 'week') renderWeekDayPicker();
+}
+function renderWeekDayPicker() {
+  const startInput = document.getElementById('dietWeekStart');
+  if (!startInput.value) {
+    const today = new Date();
+    const mon = new Date(today); mon.setDate(today.getDate() - ((today.getDay()+6)%7));
+    startInput.value = mon.toISOString().split('T')[0];
+  }
+  buildWeekDayBtns();
+  startInput.onchange = buildWeekDayBtns;
+}
+function buildWeekDayBtns() {
+  const startVal = document.getElementById('dietWeekStart').value;
+  if (!startVal) return;
+  const mon = new Date(startVal);
+  const dayNames = ['월','화','수','목','금','토','일'];
+  _dietSelectedDates = [];
+  const wrap = document.getElementById('dietWeekDays');
+  wrap.innerHTML = dayNames.map((d, i) => {
+    const dt = new Date(mon); dt.setDate(mon.getDate() + i);
+    const ds = dt.toISOString().split('T')[0];
+    return `<button type="button" id="wkday${i}" onclick="toggleDayBtn(${i},'${ds}')"
+      style="padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;background:var(--gray-light);color:var(--gray);border:1.5px solid transparent;cursor:pointer;">
+      ${d}<br><span style="font-size:10px;font-weight:400;">${ds.slice(5)}</span>
+    </button>`;
+  }).join('');
+}
+function toggleDayBtn(idx, dateStr) {
+  const btn = document.getElementById('wkday'+idx);
+  const pos = _dietSelectedDates.indexOf(dateStr);
+  if (pos === -1) {
+    _dietSelectedDates.push(dateStr);
+    btn.style.background = 'var(--primary)'; btn.style.color = '#fff';
+    btn.style.borderColor = 'var(--primary)';
+  } else {
+    _dietSelectedDates.splice(pos, 1);
+    btn.style.background = 'var(--gray-light)'; btn.style.color = 'var(--gray)';
+    btn.style.borderColor = 'transparent';
+  }
+}
+
+function saveDiet() {
+  const sid = document.getElementById('dietMember').value;
+  if (!sid) { showToast('⚠️ 회원을 선택하세요'); return; }
+  const b = document.getElementById('dietBreakfast').value.trim();
+  const l = document.getElementById('dietLunch').value.trim();
+  const d = document.getElementById('dietDinner').value.trim();
+  const s = document.getElementById('dietSnack').value.trim();
+  const m = document.getElementById('dietMemo').value.trim();
+
+  let dates = [];
+  if (_dietMode === 'week') {
+    if (_dietSelectedDates.length === 0) { showToast('⚠️ 요일을 하나 이상 선택하세요'); return; }
+    dates = [..._dietSelectedDates];
+  } else {
+    const date = document.getElementById('dietDate').value;
+    if (!date) { showToast('⚠️ 날짜를 입력하세요'); return; }
+    dates = [date];
+  }
+
+  let saved = 0, failed = 0;
+  dates.forEach(date => {
+    gasCall({ action: 'saveDiet', studentId: sid, date, breakfast: b, lunch: l, dinner: d, snack: s, memo: m, writer: 'admin' }, (res) => {
+      if (res && res.ok) saved++; else failed++;
+      if (saved + failed === dates.length) {
+        if (failed === 0) {
+          showToast(`✅ ${dates.length > 1 ? dates.length+'일치 ' : ''}식단 저장 완료`);
+          ['dietBreakfast','dietLunch','dietDinner','dietSnack','dietMemo'].forEach(id => document.getElementById(id).value = '');
+          _dietSelectedDates = [];
+          if (_dietMode === 'week') buildWeekDayBtns();
+        } else showToast(`❌ ${failed}건 저장 실패 (${saved}건 성공)`);
+      }
+    });
+  });
+}
+
+function autoGenerateDiet() {
+  const sid = document.getElementById('dietMember').value;
+  if (!sid) { showToast('⚠️ 회원을 먼저 선택하세요'); return; }
+  gasCall({ action: 'getInbody', studentId: sid }, (data, err) => {
+    if (err || !data || !data.ok || !data.data || data.data.length === 0) {
+      showToast('⚠️ 인바디 데이터가 없어 자동 추천을 할 수 없습니다'); return;
+    }
+    const ib = data.data[data.data.length - 1];
+    // ✅ 한국어/영어 키 양방향 폴백
+    const fatPct = parseFloat(ib['체지방률'] || ib['fatPercent']) || 25;
+    const bmr    = parseFloat(ib['기초대사량'] || ib['bmr'])      || 1400;
+    const muscle = parseFloat(ib['골격근량']   || ib['muscle'])   || 20;
+
+    let b, l, d, s, memo;
+    if (fatPct >= 30) {
+      b = '현미밥 100g, 두부된장국, 계란흰자 3개, 시금치나물';
+      l = '닭가슴살 150g, 고구마 100g, 샐러드(드레싱 무), 생수';
+      d = '연어 100g, 브로콜리 200g 찜, 두부 100g';
+      s = '무가당 그릭요거트, 견과류 한 줌';
+      memo = `체지방률 ${fatPct}% · 고단백 저탄수화물 식단 / 목표칼로리: ${Math.round(bmr * 0.85)}kcal`;
+    } else if (fatPct >= 20) {
+      b = '현미밥 130g, 미역국, 계란후라이 2개, 나물 2종';
+      l = '닭가슴살 120g, 현미밥 130g, 채소볶음, 된장국';
+      d = '흰살생선 구이 120g, 쌈채소, 고구마 100g';
+      s = '바나나 1개, 단백질 쉐이크 1스쿱';
+      memo = `체지방률 ${fatPct}% · 균형식단 / 목표칼로리: ${Math.round(bmr)}kcal`;
+    } else {
+      b = '현미밥 180g, 된장찌개, 계란 2개, 나물 2종, 고구마 100g';
+      l = '소고기 150g, 현미밥 180g, 채소볶음, 과일';
+      d = '닭다리살 150g, 현미밥 150g, 콩나물국, 브로콜리';
+      s = '견과류 + 바나나 + 단백질 쉐이크';
+      memo = `체지방률 ${fatPct}% · 고칼로리 근육증가 식단 / 목표칼로리: ${Math.round(bmr * 1.15)}kcal`;
+    }
+    document.getElementById('dietBreakfast').value = b;
+    document.getElementById('dietLunch').value = l;
+    document.getElementById('dietDinner').value = d;
+    document.getElementById('dietSnack').value = s;
+    document.getElementById('dietMemo').value = memo;
+    showToast('🤖 AI 식단 자동 생성 완료! 수정 후 저장하세요.');
+  });
+}
+
+// ════════════════════════════════
+// 상담차트
+// ════════════════════════════════
+function loadConsult() {
+  const sid = document.getElementById('csMember').value;
+  if (!sid) { renderConsultForm(null); return; }
+  gasCall({ action: 'getConsult', studentId: sid }, function(data) {
+    renderConsultForm(data && data.ok ? data.data : null);
+  });
+}
+
+function renderConsultForm(c) {
+  const el = document.getElementById('consultForm');
+  const sid = document.getElementById('csMember').value;
+  if (!sid) { el.innerHTML = ''; return; }
+  const v = (field, def = '') => escapeHTML(c ? (c[field] || def) : def);
+  const purposeOpts = ['체중 감량','근육 증가','체형 교정','체력 향상','재활','기타'];
+  const expOpts = ['없음','6개월 미만','6개월~1년','1년 이상'];
+  const prevOpts = ['없음','웨이트','요가','필라테스','크로스핏','기타'];
+  const styleOpts = ['강도 높은','체계적','유연한','동기부여 중심','기타'];
+  const mealOpts = ['규칙적','불규칙적','간헐적 단식'];
+
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-title">📝 퍼스널 트레이닝 회원 상담 차트</div>
+      <div class="consult-section">기본정보</div>
+      <div class="consult-row">
+        <div class="consult-half form-group">
+          <label class="form-label">이름</label>
+          <input class="form-input" id="csName" value="${v('이름')}" placeholder="성명">
+        </div>
+        <div class="consult-half form-group">
+          <label class="form-label">성별</label>
+          <select class="form-select" id="csGender">
+            <option ${v('성별')==='남' ? 'selected' : ''}>남</option>
+            <option ${v('성별')==='여' ? 'selected' : ''}>여</option>
+          </select>
+        </div>
+      </div>
+      <div class="consult-row">
+        <div class="consult-half form-group">
+          <label class="form-label">나이</label>
+          <input class="form-input" id="csAge" type="text" value="${v('나이')}" placeholder="예: 22세 05년">
+        </div>
+        <div class="consult-half form-group">
+          <label class="form-label">연락처</label>
+          <input class="form-input" id="csPhone" value="${v('연락처')}" placeholder="010-0000-0000">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">운동 목적</label>
+        <div class="radio-group" id="rPurpose">
+          ${purposeOpts.map(o => `<div class="radio-btn ${v('운동목적') === o ? 'selected' : ''}" onclick="selectRadio(this,'rPurpose')">${o}</div>`).join('')}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">운동 경험</label>
+        <div class="radio-group" id="rExp">
+          ${expOpts.map(o => `<div class="radio-btn ${v('운동경험') === o ? 'selected' : ''}" onclick="selectRadio(this,'rExp')">${o}</div>`).join('')}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">이전 운동 종류</label>
+        <div class="radio-group" id="rPrev">
+          ${prevOpts.map(o => `<div class="radio-btn ${v('이전운동종류') === o ? 'selected' : ''}" onclick="selectRadio(this,'rPrev')">${o}</div>`).join('')}
+        </div>
+      </div>
+
+      <div class="consult-section">건강 상태</div>
+      <div class="form-group">
+        <label class="form-label">현재 질환 또는 통증</label>
+        <input class="form-input" id="csDisease" value="${v('현재질환')}" placeholder="없음 / 상세 기입">
+      </div>
+      <div class="consult-row">
+        <div class="consult-half form-group">
+          <label class="form-label">복용 중인 약</label>
+          <input class="form-input" id="csMedicine" value="${v('복용약')}" placeholder="없음 / 약명">
+        </div>
+        <div class="consult-half form-group">
+          <label class="form-label">수술 또는 부상 이력</label>
+          <input class="form-input" id="csSurgery" value="${v('수술부상이력')}" placeholder="없음 / 상세">
+        </div>
+      </div>
+
+      <div class="consult-section">생활 습관</div>
+      <div class="consult-row">
+        <div class="consult-half form-group">
+          <label class="form-label">수면 시간</label>
+          <input class="form-input" id="csSleep" value="${v('수면시간')}" placeholder="예: 5시간">
+        </div>
+        <div class="consult-half form-group">
+          <label class="form-label">음주 빈도</label>
+          <input class="form-input" id="csDrink" value="${v('음주빈도')}" placeholder="예: 한 달에 2회">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">식사 패턴</label>
+        <div class="radio-group" id="rMeal">
+          ${mealOpts.map(o => `<div class="radio-btn ${v('식사패턴') === o ? 'selected' : ''}" onclick="selectRadio(this,'rMeal')">${o}</div>`).join('')}
+        </div>
+      </div>
+      <div class="consult-row">
+        <div class="consult-half form-group">
+          <label class="form-label">흡연 여부</label>
+          <select class="form-select" id="csSmoke">
+            <option ${v('흡연여부') === 'O' ? 'selected' : ''} value="O">흡연</option>
+            <option ${v('흡연여부') === 'X' ? 'selected' : ''} value="X">비흡연</option>
+          </select>
+        </div>
+        <div class="consult-half form-group">
+          <label class="form-label">담당자</label>
+          <input class="form-input" id="csTrainer" value="${v('담당자')}" placeholder="담당 트레이너명">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">선호 트레이닝 스타일</label>
+        <div class="radio-group" id="rStyle">
+          ${styleOpts.map(o => `<div class="radio-btn ${v('선호트레이닝스타일') === o ? 'selected' : ''}" onclick="selectRadio(this,'rStyle')">${o}</div>`).join('')}
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="saveConsult()">💾 상담차트 저장</button>
+    </div>`;
+}
+
+function selectRadio(el, groupId) {
+  document.querySelectorAll(`#${groupId} .radio-btn`).forEach(function(b) { b.classList.remove('selected'); });
+  el.classList.add('selected');
+}
+function getRadioVal(groupId) {
+  const sel = document.querySelector(`#${groupId} .radio-btn.selected`);
+  return sel ? sel.textContent : '';
+}
+
+function saveConsult() {
+  const sid = document.getElementById('csMember').value;
+  if (!sid) { showToast('⚠️ 회원을 선택하세요'); return; }
+  gasCall({
+    action: 'saveConsult', studentId: sid,
+    name:       document.getElementById('csName').value,
+    gender:     document.getElementById('csGender').value,
+    age:        document.getElementById('csAge').value,
+    phone:      document.getElementById('csPhone').value,
+    purpose:    getRadioVal('rPurpose'),
+    experience: getRadioVal('rExp'),
+    prevExercise: getRadioVal('rPrev'),
+    disease:    document.getElementById('csDisease').value,
+    medicine:   document.getElementById('csMedicine').value,
+    surgery:    document.getElementById('csSurgery').value,
+    sleep:      document.getElementById('csSleep').value,
+    meal:       getRadioVal('rMeal'),
+    drink:      document.getElementById('csDrink').value,
+    smoke:      document.getElementById('csSmoke').value,
+    prefStyle:  getRadioVal('rStyle'),
+    trainer:    document.getElementById('csTrainer').value
+  }, (data) => {
+    if (data && data.ok) showToast('✅ 상담차트 저장 완료');
+    else showToast('❌ 저장 실패');
+  });
+}
+
+// ════════════════════════════════
+// 참여율 세션 설정
+// ════════════════════════════════
+function loadSessions() {
+  const sid = document.getElementById('sessMember').value;
+  const el = document.getElementById('sessListArea');
+  if (!sid) { el.innerHTML = ''; return; }
+  el.innerHTML = '<div class="spinner" style="margin:12px auto;width:24px;height:24px;"></div>';
+  gasCall({ action: 'getSessions', studentId: sid }, (data) => {
+    if (!data || !data.ok || data.data.length === 0) {
+      el.innerHTML = '<div style="font-size:12px;color:var(--text-sub);padding:8px 0;">등록된 세션 없음</div>'; return;
+    }
+    const totalSessions = data.data.reduce((s, sess) => s + (parseInt(sess['기준횟수'])||1), 0);
+    el.innerHTML = `
+      <div style="font-size:12px;color:var(--text-sub);margin-bottom:6px;">총 기준 횟수: <strong style="color:var(--primary);">${totalSessions}회</strong></div>
+      ${data.data.map(sess => `
+        <div style="display:flex;align-items:center;gap:8px;padding:8px;background:var(--gray-light);border-radius:8px;margin-bottom:6px;">
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:600;">${sess['주차']}차 · ${sess['날짜']||'-'}</div>
+            <div style="font-size:11px;color:var(--text-sub);">${sess['제목']||''} · 기준 ${sess['기준횟수']||1}회</div>
+          </div>
+          <button class="btn-sm-danger" onclick="deleteSession('${sess['sessionId']}')" style="padding:5px 10px;font-size:11px;">삭제</button>
+        </div>`).join('')}`;
+  });
+}
+function addSession() {
+  const sid = document.getElementById('sessMember').value;
+  if (!sid) { showToast('⚠️ 회원을 선택하세요'); return; }
+  const week  = document.getElementById('sessWeek').value;
+  const date  = document.getElementById('sessDate').value;
+  const title = document.getElementById('sessTitle').value.trim();
+  const count = document.getElementById('sessCount').value || '1';
+  if (!week || !date) { showToast('⚠️ 주차와 날짜를 입력하세요'); return; }
+  gasCall({ action: 'saveSession', studentId: sid, week, date, title, count }, (data) => {
+    if (data && data.ok) {
+      showToast('✅ 세션 추가 완료');
+      document.getElementById('sessWeek').value = '';
+      document.getElementById('sessDate').value = '';
+      document.getElementById('sessTitle').value = '';
+      document.getElementById('sessCount').value = '1';
+      loadSessions();
+      // 참여율 탭 캐시 초기화 → 재계산
+      window._attLoaded = false;
+    } else showToast('❌ 저장 실패');
+  });
+}
+function deleteSession(sessionId) {
+  if (!confirm('이 세션을 삭제하시겠습니까?')) return;
+  gasCall({ action: 'deleteSession', sessionId }, (data) => {
+    if (data && data.ok) { showToast('✅ 삭제 완료'); loadSessions(); window._attLoaded = false; }
+    else showToast('❌ 삭제 실패');
+  });
+}
+
+// ════════════════════════════════
+// 전체 참여율
+// ════════════════════════════════
+function loadAllAttendance() {
+  const el = document.getElementById('attAllList');
+  el.innerHTML = '<div class="spinner"></div>';
+
+  // workout + sessions 동시 조회
+  let workoutData = null, sessionsData = null;
+  function tryRender() {
+    if (workoutData === null || sessionsData === null) return;
+
+    const workouts = workoutData;
+    const sessions = sessionsData;
+
+    // 회원별 workout 집계
+    const byMember = {};
+    workouts.forEach(w => {
+      const sid = String(w['학번']);
+      if (!byMember[sid]) byMember[sid] = { attended: 0, workoutTotal: 0, sid };
+      byMember[sid].workoutTotal++;
+      if (w['check1']==='완료'||w['check1']==='Y'||w['check1']==='✓'||w['check1']==='부분완료') byMember[sid].attended++;
+    });
+
+    // 회원별 세션 기준 횟수 집계
+    const sessionTotals = {};
+    sessions.forEach(sess => {
+      const sid = String(sess['학번']);
+      if (!sessionTotals[sid]) sessionTotals[sid] = 0;
+      sessionTotals[sid] += parseInt(sess['기준횟수'])||1;
+    });
+
+    // 모든 회원 합집합
+    const allSids = new Set([
+      ...Object.keys(byMember),
+      ...Object.keys(sessionTotals)
+    ]);
+
+    const items = Array.from(allSids).map(sid => {
+      const m = allMembers.find(m => String(m.studentId) === sid);
+      const attended     = byMember[sid]?.attended || 0;
+      const workoutTotal = byMember[sid]?.workoutTotal || 0;
+      // 세션 설정이 있으면 그것을 기준, 없으면 workout 레코드 수
+      const total = sessionTotals[sid] || workoutTotal;
+      const rate  = total > 0 ? Math.round((attended / total) * 100) : 0;
+      return { sid, name: m?.name || sid, total, attended, rate };
+    }).filter(i => i.total > 0).sort((a, b) => b.rate - a.rate);
+
+    // KPI
+    const avgRate = items.length > 0
+      ? Math.round(items.reduce((s, i) => s + i.rate, 0) / items.length) : 0;
+    document.getElementById('kpiAvgRate').textContent = avgRate + '%';
+    document.getElementById('kpiTotalPT').textContent = workouts.length + '회';
+
+    // 차트
+    const ctx = document.getElementById('attAllChart');
+    if (window._attAllChart) { window._attAllChart.destroy(); window._attAllChart = null; }
+    if (items.length > 0) {
+      window._attAllChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: items.map(i => i.name),
+          datasets: [{
+            label: '참여율(%)',
+            data: items.map(i => i.rate),
+            backgroundColor: items.map(i => i.rate>=80?'#22c55e':i.rate>=60?'#f59e0b':'#ef4444'),
+            borderRadius: 6
+          }]
+        },
+        options: { responsive: true, scales: { y: { max: 100, beginAtZero: true } }, plugins: { legend: { display: false } } }
+      });
+    }
+
+    el.innerHTML = items.length === 0
+      ? '<div class="empty-state"><p>데이터 없음</p></div>'
+      : items.map(i => {
+          const color = i.rate>=80?'#22c55e':i.rate>=60?'#f59e0b':'#ef4444';
+          return `<div class="member-att-item">
+            <div class="att-name">${i.name}</div>
+            <div style="flex:1;">
+              <div class="att-bar-wrap"><div class="att-bar-fill" style="width:${i.rate}%;background:${color};"></div></div>
+              <div style="font-size:10px;color:var(--text-sub);margin-top:2px;">${i.attended}/${i.total}회</div>
+            </div>
+            <div class="att-rate" style="color:${color};">${i.rate}%</div>
+          </div>`;
+        }).join('');
+  }
+
+  gasCall({ action: 'getWorkout' }, function(data) {
+    workoutData = (data && data.ok) ? data.data : [];
+    tryRender();
+  });
+  gasCall({ action: 'getSessions' }, function(data) {
+    sessionsData = (data && data.ok) ? data.data : [];
+    tryRender();
+  });
+}
+
+// ════════════════════════════════
+// 초기화
+// ════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  warmupGAS();
+  // Enter 키 로그인
+  document.getElementById('adminPw').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') doAdminLogin();
+  });
+  document.getElementById('adminId').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') doAdminLogin();
+  });
+  // 세션 자동 복원
+  try {
+    if (sessionStorage.getItem('yuhan_admin_auth') === '1') {
+      document.getElementById('authWrap').style.display = 'none';
+      document.getElementById('app').classList.add('visible');
+      const savedName = sessionStorage.getItem('yuhan_admin_name') || '';
+      const nameEl = document.getElementById('adminNameDisplay');
+      if (nameEl && savedName) nameEl.textContent = savedName + ' 님';
+      switchTab('tab-members');
+      document.getElementById('memberList').innerHTML = '<div class="spinner"></div>';
+      loadMembers();
+    }
+  } catch(e) {}
+});
+
+
+// ════════════════════════════════════════════════════════════════
+// 관리자앱 인바디 시각화 함수
+// ════════════════════════════════════════════════════════════════
+
+function renderAdminInbody(data, el) {
+  // ✅ 데이터 정규화: 한국어/영어 키 양방향 대응
+  function normRow(raw) {
+    return {
+      '측정일':       raw['측정일']       || raw['measureDate']    || '',
+      '체중':         parseFloat(raw['체중']         || raw['weight'])       || 0,
+      '체지방률':     parseFloat(raw['체지방률']     || raw['fatPercent'])   || 0,
+      '인바디점수':   parseFloat(raw['인바디점수']   || raw['inbodyScore'])  || 0,
+      'BMI':          parseFloat(raw['BMI']          || raw['bmi'])          || 0,
+      '골격근량':     parseFloat(raw['골격근량']     || raw['muscle'])       || 0,
+      '체지방량':     parseFloat(raw['체지방량']     || raw['fat'])          || 0,
+      '내장지방레벨': parseFloat(raw['내장지방레벨'] || raw['visceralFat'])  || 0,
+      '기초대사량':   parseFloat(raw['기초대사량']   || raw['bmr'])          || 0,
+      '신장':         raw['신장']         || raw['height']         || '-',
+      '체수분':       raw['체수분']       || raw['water']          || '-',
+      '단백질':       raw['단백질']       || raw['protein']        || '-',
+      '무기질':       raw['무기질']       || raw['mineral']        || '-',
+      '적정체중':     parseFloat(raw['적정체중']     || raw['idealWeight'])  || 0,
+      '체중조절':     parseFloat(raw['체중조절']     || raw['weightControl'])|| 0,
+      '지방조절':     parseFloat(raw['지방조절']     || raw['fatControl'])   || 0,
+      '근육조절':     parseFloat(raw['근육조절']     || raw['muscleControl'])|| 0,
+    };
+  }
+  var normData = data.map(normRow);
+  window._normAdminInbodyData = normData; // 차트 초기화용 전역 저장
+
+  var latest  = normData[normData.length - 1];
+  var isMobile = window.innerWidth <= 480;
+
+  var weight   = latest['체중'];
+  var fatPct   = latest['체지방률'];
+  var score    = latest['인바디점수'];
+  var bmi      = latest['BMI'];
+  var muscle   = latest['골격근량'];
+  var fatMass  = latest['체지방량'];
+  var visceral = latest['내장지방레벨'];
+  var muscleRatio = weight > 0 ? parseFloat((muscle/weight*100).toFixed(1)) : 0;
+  var dateStr  = (latest['측정일']||'').split('T')[0];
+  var idealW   = latest['적정체중'];
+  var wCtrl    = latest['체중조절'];
+  var fCtrl    = latest['지방조절'];
+  var mCtrl    = latest['근육조절'];
+  var bmr      = latest['기초대사량'];
+
+  var scoreGrade = score >= 80 ? {label:'우수',color:'#16a34a'} : score >= 60 ? {label:'평균',color:'#1d4ed8'} : {label:'개선필요',color:'#ef4444'};
+  var fatGrade   = fatPct < 20 ? {label:'표준이하',color:'#16a34a'} : fatPct < 30 ? {label:'표준',color:'#1d4ed8'} : fatPct < 35 ? {label:'경도비만',color:'#f59e0b'} : {label:'비만',color:'#ef4444'};
+  var bmiGrade   = bmi < 18.5 ? {label:'저체중',color:'#f59e0b'} : bmi < 23 ? {label:'정상',color:'#16a34a'} : bmi < 25 ? {label:'과체중',color:'#f59e0b'} : {label:'비만',color:'#ef4444'};
+
+  function dv(v, u) {
+    if (v === null || v === undefined || v === '') return '-';
+    return v + (u || '');
+  }
+
+  // KPI 카드
+  var kpiHtml = '<div style="display:grid;grid-template-columns:repeat(' + (isMobile?2:3) + ',1fr);gap:8px;margin-bottom:12px;">'
+    + '<div style="background:var(--gray-light);border-radius:10px;padding:' + (isMobile?'10px 8px':'12px') + ';text-align:center;">'
+      + '<div style="font-size:10px;color:var(--text-sub);margin-bottom:3px;">InBody Score</div>'
+      + '<div style="font-size:' + (isMobile?'20px':'26px') + ';font-weight:900;color:' + scoreGrade.color + ';">' + (score||'-') + '</div>'
+      + '<div style="font-size:10px;padding:2px 5px;border-radius:4px;background:' + scoreGrade.color + '15;color:' + scoreGrade.color + ';display:inline-block;margin-top:2px;">' + scoreGrade.label + '</div>'
+    + '</div>'
+    + '<div style="background:var(--gray-light);border-radius:10px;padding:' + (isMobile?'10px 8px':'12px') + ';text-align:center;">'
+      + '<div style="font-size:10px;color:var(--text-sub);margin-bottom:3px;">BMI</div>'
+      + '<div style="font-size:' + (isMobile?'20px':'26px') + ';font-weight:900;color:' + bmiGrade.color + ';">' + bmi.toFixed(1) + '</div>'
+      + '<div style="font-size:10px;padding:2px 5px;border-radius:4px;background:' + bmiGrade.color + '15;color:' + bmiGrade.color + ';display:inline-block;margin-top:2px;">' + bmiGrade.label + '</div>'
+    + '</div>'
+    + (isMobile ? '' : '<div style="background:var(--gray-light);border-radius:10px;padding:12px;text-align:center;">'
+      + '<div style="font-size:10px;color:var(--text-sub);margin-bottom:3px;">체지방률</div>'
+      + '<div style="font-size:26px;font-weight:900;color:' + fatGrade.color + ';">' + fatPct.toFixed(1) + '%</div>'
+      + '<div style="font-size:10px;padding:2px 5px;border-radius:4px;background:' + fatGrade.color + '15;color:' + fatGrade.color + ';display:inline-block;margin-top:2px;">' + fatGrade.label + '</div>'
+    + '</div>')
+  + '</div>';
+
+  // 날짜·기본 정보 바
+  var infoBar = '<div style="font-size:10px;color:var(--text-sub);margin-bottom:10px;padding:6px 8px;background:var(--gray-light);border-radius:6px;border-left:3px solid var(--primary);">'
+    + '📅 ' + dateStr + ' · 신장 ' + dv(latest['신장'],'cm') + ' · 체중 ' + weight + 'kg · 골격근 ' + muscle + 'kg'
+  + '</div>';
+
+  // 게이지 (renderAdminGauges 호출) — normData 전달
+  var gaugeHtml = renderAdminGauges(normData, weight, fatPct, muscleRatio, fatMass, visceral, bmi, muscle);
+
+  // 상세 수치 그리드
+  var detailKeys = [['체중','kg'],['골격근량','kg'],['체지방량','kg'],['체지방률','%'],['BMI',''],['기초대사량','kcal'],['내장지방레벨',''],['체수분','L'],['단백질','kg'],['무기질','kg']];
+  var detailHtml = '<div style="font-size:11px;font-weight:700;margin:10px 0 6px;">📋 상세 수치</div>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;">'
+    + detailKeys.map(function(ku) {
+        var k=ku[0], u=ku[1], v=latest[k];
+        return '<div style="background:var(--gray-light);border-radius:8px;padding:8px;">'
+          + '<div style="font-size:10px;color:var(--text-sub);">' + k + '</div>'
+          + '<div style="font-size:15px;font-weight:800;">' + dv(v,'') + (v&&v!=='-'?'<small style="font-size:9px;font-weight:400;">'+u+'</small>':'') + '</div>'
+        + '</div>';
+      }).join('')
+  + '</div>';
+
+  // 체중 조절 목표
+  var goalHtml = '<div style="font-size:11px;font-weight:700;margin-bottom:6px;">📌 체중 조절 목표 (적정체중 ' + (idealW||'-') + 'kg)</div>'
+    + '<div style="display:flex;gap:6px;margin-bottom:12px;">'
+    + '<div style="flex:1;text-align:center;background:var(--gray-light);border-radius:8px;padding:8px;">'
+      + '<div style="font-size:14px;font-weight:800;color:' + (wCtrl>0?'#ef4444':'#16a34a') + '">' + (wCtrl>0?'+':'') + wCtrl + 'kg</div>'
+      + '<div style="font-size:10px;color:var(--text-sub);">체중조절</div>'
+    + '</div>'
+    + '<div style="flex:1;text-align:center;background:var(--gray-light);border-radius:8px;padding:8px;">'
+      + '<div style="font-size:14px;font-weight:800;color:' + (fCtrl<0?'#ef4444':'#16a34a') + '">' + (fCtrl>0?'+':'') + fCtrl + 'kg</div>'
+      + '<div style="font-size:10px;color:var(--text-sub);">지방조절</div>'
+    + '</div>'
+    + '<div style="flex:1;text-align:center;background:var(--gray-light);border-radius:8px;padding:8px;">'
+      + '<div style="font-size:14px;font-weight:800;color:#1d4ed8">' + (mCtrl>0?'+':'') + mCtrl + 'kg</div>'
+      + '<div style="font-size:10px;color:var(--text-sub);">근육조절</div>'
+    + '</div>'
+  + '</div>';
+
+  // 이전 측정 이력 — normData 사용 (키 정규화 완료)
+  var histHtml = '';
+  if (normData.length > 1) {
+    histHtml = '<div style="font-size:11px;font-weight:700;margin-bottom:6px;">📈 이전 측정 이력</div>';
+    var prevRows = normData.slice(-5).reverse().slice(1);
+    prevRows.forEach(function(r) {
+      histHtml += '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--gray-border);font-size:11px;">'
+        + '<span style="color:var(--text-sub);">' + ((r['측정일']||'').split('T')[0]||'-') + '</span>'
+        + '<span>체중 <strong>' + r['체중'] + 'kg</strong></span>'
+        + '<span>근육 <strong>' + r['골격근량'] + 'kg</strong></span>'
+        + '<span>지방 <strong>' + r['체지방률'] + '%</strong></span>'
+      + '</div>';
+    });
+  }
+
+  el.innerHTML = kpiHtml + infoBar + gaugeHtml + detailHtml + goalHtml + histHtml;
+
+  // 차트 그리기 - normData 사용 (키 정규화 완료된 데이터)
+  waitForChart(function(){ initAdminGaugeCharts(window._normAdminInbodyData || normData); });
+}
+
+function renderAdminGauges(data, weight, fatPct, muscleRatio, fatMass, visceral, bmi, muscle) {
+  var history = data.slice(-5);
+  var dates   = history.map(function(d){ return (d['측정일']||'').split('T')[0]; });
+
+  function getVals(label) {
+    // normData 전달 시 이미 한국어 키로 정규화됨 — 영어 폴백 포함 방어 처리
+    return history.map(function(d) {
+      var map = {
+        '체중':     parseFloat(d['체중']         || d['weight'])       || 0,
+        '체지방률': parseFloat(d['체지방률']     || d['fatPercent'])   || 0,
+        '체지방량': parseFloat(d['체지방량']     || d['fat'])          || 0,
+        '골격근량': parseFloat(d['골격근량']     || d['muscle'])       || 0,
+        '내장지방': parseFloat(d['내장지방레벨'] || d['visceralFat'])  || 0,
+        'BMI':      parseFloat(d['BMI']          || d['bmi'])          || 0
+      };
+      return map[label] !== undefined ? map[label] : 0;
+    });
+  }
+
+  // ── 골격근·지방분석: 체중·골격근량·체지방량·내장지방 ──
+  // ── 비만분석: BMI·체지방률 ──
+  var configs = [
+    { label:'체중',    labelEn:'Weight',       unit:'kg',
+      value:weight,   min:55, max:205, normalStart:75, normalEnd:100,
+      ticks:[55,70,85,100,115,130,145,175,205], isHighBad:false, cid:'adm-ib-weight' },
+    { label:'골격근량', labelEn:'Skeletal Muscle Mass', unit:'kg',
+      value:muscle,   min:10, max:60,  normalStart:20, normalEnd:40,
+      ticks:[10,15,20,25,30,35,40,45,50,55,60], isHighBad:false, cid:'adm-ib-muscle' },
+    { label:'체지방량', labelEn:'Body Fat Mass', unit:'kg',
+      value:fatMass,  min:0,  max:40,  normalStart:5,  normalEnd:20,
+      ticks:[0,5,10,15,20,25,30,35,40], isHighBad:true,  cid:'adm-ib-fatmass' },
+    { label:'내장지방', labelEn:'Visceral Fat Level', unit:'',
+      value:visceral, min:0,  max:20,  normalStart:1,  normalEnd:9,
+      ticks:[0,2,4,6,8,10,12,14,16,18,20], isHighBad:true, cid:'adm-ib-visceral' },
+    { label:'BMI',    labelEn:'Body Mass Index', unit:'kg/m²',
+      value:bmi,      min:10, max:55,  normalStart:18.5, normalEnd:25,
+      ticks:[10,15,18.5,22,25,30,35,40,50,55], isHighBad:true, cid:'adm-ib-bmi', isSub:true },
+    { label:'체지방률(비만)', labelEn:'Obesity - Body Fat %', unit:'%',
+      value:fatPct,   min:8,  max:58,  normalStart:18, normalEnd:28,
+      ticks:[8,13,18,23,28,33,38,43,48,53,58], isHighBad:true, cid:'adm-ib-fat2', isSub:true },
+  ];
+
+  function buildSubHeader() {
+    return '<div style="background:linear-gradient(90deg,#eaf4fb,#f5faff);border-top:1.5px solid #4a9fd4;'
+      + 'border-bottom:1px solid #d8edf7;padding:5px 10px;display:flex;align-items:baseline;gap:6px;">'
+      + '<span class="ib-gauge-title-kr" style="font-size:12px;">비만분석</span>'
+      + '<span class="ib-gauge-title-en">Obesity Analysis</span>'
+      + '</div>';
+  }
+
+  function buildRow(cfg) {
+    var cv        = parseFloat(cfg.value) || 0;
+    var belowFlex = (cfg.normalStart - cfg.min) / (cfg.max - cfg.min);
+    var normFlex  = (cfg.normalEnd  - cfg.normalStart) / (cfg.max - cfg.min);
+    var aboveFlex = (cfg.max - cfg.normalEnd) / (cfg.max - cfg.min);
+    var mPct      = Math.min(Math.max((cv - cfg.min)/(cfg.max - cfg.min), 0.02), 0.97) * 100;
+    var inNormal  = cv >= cfg.normalStart && cv <= cfg.normalEnd;
+    var tooHigh   = cv > cfg.normalEnd;
+    var col = inNormal ? '#1a5a8a'
+            : (cfg.isHighBad ? (tooHigh ? '#d04040' : '#2a6aa0')
+                              : (tooHigh ? '#2a6aa0' : '#f59e0b'));
+    var statusLabel = inNormal ? '표준' : (tooHigh ? (cfg.isHighBad ? '초과 ⚠️' : '이상 ✅') : '이하');
+    var statusColor = inNormal ? '#16a34a' : (tooHigh && cfg.isHighBad ? '#ef4444' : '#f59e0b');
+    var vals = getVals(cfg.label);
+    var maxH = vals.length ? Math.max.apply(null,vals) : cv;
+    var minH = vals.length ? Math.min.apply(null,vals) : cv;
+    var ticksHtml = cfg.ticks.map(function(t){ return '<span>'+t+'</span>'; }).join('');
+    var unitDisp  = cfg.unit ? '('+cfg.unit+')' : '';
+
+    return '<div class="ib-gauge-row">'
+      + '<div>'
+        + '<div style="display:flex;align-items:baseline;gap:3px;">'
+          + '<span class="ib-gauge-label-kr">' + cfg.label + '</span>'
+          + '<span class="ib-gauge-unit">' + unitDisp + '</span>'
+        + '</div>'
+        + '<span class="ib-gauge-label-en">' + cfg.labelEn + '</span>'
+        + '<div style="margin-top:2px;">'
+          + '<span style="font-size:15px;font-weight:800;color:' + col + ';">' + cv.toFixed(1) + '</span>'
+          + '<span style="font-size:9px;padding:1px 4px;border-radius:3px;background:' + statusColor + '20;color:' + statusColor + ';font-weight:600;margin-left:3px;">' + statusLabel + '</span>'
+        + '</div>'
+      + '</div>'
+      + '<div>'
+        + '<div class="ib-gauge-track-wrap">'
+          + '<div class="ib-gauge-ticks">' + ticksHtml + '</div>'
+          + '<div class="ib-gauge-bar">'
+            + '<div class="ib-seg-below"  style="flex:' + belowFlex + ';"></div>'
+            + '<div class="ib-seg-normal" style="flex:' + normFlex  + ';">'
+              + '<div class="ib-seg-divider" style="left:0;"></div>'
+              + '<div class="ib-seg-divider" style="right:-2px;"></div>'
+            + '</div>'
+            + '<div class="ib-seg-above"  style="flex:' + aboveFlex + ';"></div>'
+            + '<div class="ib-marker-wrap" style="left:' + mPct + '%;">'
+              + '<div class="ib-marker-arrow" style="border-top:7px solid ' + col + ';border-left:4px solid transparent;border-right:4px solid transparent;"></div>'
+              + '<div class="ib-marker-line"  style="background:' + col + ';"></div>'
+              + '<div class="ib-marker-value" style="color:' + col + ';">' + cv.toFixed(1) + '</div>'
+            + '</div>'
+          + '</div>'
+        + '</div>'
+        + '<div class="ib-chart-area">'
+          + '<div class="ib-chart-label">📈 최근 변화 추이</div>'
+          + '<div style="position:relative;height:52px;">'
+            + '<canvas id="' + cfg.cid + '" style="position:absolute;top:0;left:0;width:100%;height:100%;"></canvas>'
+          + '</div>'
+          + '<div class="ib-chart-stats">'
+            + '<div class="ib-stat-box"><div class="ib-stat-label">최신</div><div class="ib-stat-val" style="color:#1d4ed8;">' + cv.toFixed(1) + '</div></div>'
+            + '<div class="ib-stat-box high"><div class="ib-stat-label">최고</div><div class="ib-stat-val" style="color:#ef4444;">' + maxH.toFixed(1) + '</div></div>'
+            + '<div class="ib-stat-box low"><div class="ib-stat-label">최저</div><div class="ib-stat-val" style="color:#16a34a;">' + minH.toFixed(1) + '</div></div>'
+          + '</div>'
+        + '</div>'
+      + '</div>'
+    + '</div>';
+  }
+
+  var rows = '';
+  var subAdded = false;
+  for (var _i = 0; _i < configs.length; _i++) {
+    var _cfg = configs[_i];
+    if (_cfg.isSub && !subAdded) {
+      rows += buildSubHeader();
+      subAdded = true;
+    }
+    rows += buildRow(_cfg);
+  }
+
+  return '<div class="ib-gauge-section">'
+    + '<div class="ib-gauge-header">'
+      + '<span class="ib-gauge-title-kr">골격근·지방 분석 / 비만분석</span>'
+      + '<span class="ib-gauge-title-en">Muscle-Fat &amp; Obesity Analysis</span>'
+    + '</div>'
+    + '<div class="ib-gauge-legend">'
+      + '<span class="ib-legend-item ib-legend-below">표준이하</span>'
+      + '<span class="ib-legend-item ib-legend-normal">표준</span>'
+      + '<span class="ib-legend-item ib-legend-above">표준이상</span>'
+    + '</div>'
+    + rows
+  + '</div>';
+}
+
+function initAdminGaugeCharts(data) {
+  var cfgs = [
+    { id:'adm-ib-weight',   label:'체중' },
+    { id:'adm-ib-muscle',   label:'골격근량' },
+    { id:'adm-ib-fatmass',  label:'체지방량' },
+    { id:'adm-ib-visceral', label:'내장지방' },
+    { id:'adm-ib-bmi',      label:'BMI' },
+    { id:'adm-ib-fat2',     label:'체지방률' },
+  ];
+  cfgs.forEach(function(cfg){ drawAdminGaugeChart(data, cfg.id, cfg.label); });
+}
+
+function drawAdminGaugeChart(data, canvasId, label) {
+  var values = data.slice(-5).map(function(d) {
+    // normData 기준 한국어 키 + 영어 폴백
+    var map = {
+      '체중':     parseFloat(d['체중']         || d['weight'])       || 0,
+      '체지방률': parseFloat(d['체지방률']     || d['fatPercent'])   || 0,
+      '체지방량': parseFloat(d['체지방량']     || d['fat'])          || 0,
+      '골격근량': parseFloat(d['골격근량']     || d['muscle'])       || 0,
+      '내장지방': parseFloat(d['내장지방레벨'] || d['visceralFat'])  || 0,
+      'BMI':      parseFloat(d['BMI']          || d['bmi'])          || 0
+    };
+    return map[label] !== undefined ? map[label] : 0;
+  });
+  var dates = data.slice(-5).map(function(d){ return (d['측정일'] || d['measureDate'] || '').split('T')[0]; });
+  var el = document.getElementById(canvasId);
+  if (!el || !window.Chart) return;
+  if (!window._admGaugeCharts) window._admGaugeCharts = {};
+  if (window._admGaugeCharts[canvasId]) {
+    window._admGaugeCharts[canvasId].destroy();
+    delete window._admGaugeCharts[canvasId];
+  }
+  window._admGaugeCharts[canvasId] = new Chart(el.getContext('2d'), {
+    type: 'line',
+    data: {
+      labels: dates,
+      datasets: [{
+        data: values,
+        borderColor: '#4a9fd4',
+        backgroundColor: 'rgba(74,159,212,0.10)',
+        borderWidth: 1.5,
+        fill: true,
+        tension: 0.35,
+        pointRadius: 2.5,
+        pointBackgroundColor: values.map(function(v,i){ return i===values.length-1?'#d04040':'#6db8e0'; }),
+        pointBorderColor: '#fff',
+        pointBorderWidth: 1
+      }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      animation:{duration:300},
+      plugins:{legend:{display:false}},
+      scales:{
+        y:{beginAtZero:false, ticks:{font:{size:8}}, grid:{color:'#edf5fb'}},
+        x:{ticks:{font:{size:7}, maxRotation:0}, grid:{display:false}}
+      }
+    }
+  });
+}
+
+
+
+
+
+</script>
+</body>
+</html>
