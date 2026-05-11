@@ -1885,7 +1885,7 @@ function loadSessions() {
       ${data.data.map(sess => `
         <div style="display:flex;align-items:center;gap:8px;padding:8px;background:var(--gray-light);border-radius:8px;margin-bottom:6px;">
           <div style="flex:1;">
-            <div style="font-size:13px;font-weight:600;">${sess['주차']}차 · ${sess['날짜']||'-'}</div>
+            <div style="font-size:13px;font-weight:600;">${sess['주차']}차 · ${(sess['날짜']||'').split('T')[0]}</div>
             <div style="font-size:11px;color:var(--text-sub);">${sess['제목']||''} · 기준 ${sess['기준횟수']||1}회</div>
           </div>
           <button class="btn-sm-danger" onclick="deleteSession('${sess['sessionId']}')" style="padding:5px 10px;font-size:11px;">삭제</button>
