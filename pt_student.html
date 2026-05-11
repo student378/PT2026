@@ -1369,7 +1369,7 @@ function renderGoalUI() {
           <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
           <div style="text-align:right;font-size:12px;color:var(--primary);font-weight:700;margin-top:4px;">${pct}% 달성</div>
         </div>
-        <div style="font-size:12px;color:var(--text-sub);">📅 ${g['시작일']} → ${g['목표일']}</div>
+        <div style="font-size:12px;color:var(--text-sub);">📅 ${(g['시작일']||'').split('T')[0]} → ${(g['목표일']||'').split('T')[0]}</div>
         ${g['메모'] ? `<div style="font-size:12px;color:var(--text-sub);margin-top:6px;">💬 ${g['메모']}</div>` : ''}
       </div>`;
   }
